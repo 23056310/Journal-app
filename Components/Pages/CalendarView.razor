@@ -1,0 +1,248 @@
+@page "/calendar"
+@using journal_app.Models
+@using journal_app.Components.Shared
+@inject NavigationManager NavigationManager
+@inject JournalService JournalService
+@inject UserService UserService
+
+<div class="calendar-page">
+    <div class="page-header">
+        <h2>Calendar View</h2>
+        <p class="page-description">Navigate through your journal entries by date</p>
+    </div>
+
+    <div class="calendar-layout">
+        <div class="calendar-main">
+            <CalendarWidget SelectedDate="selectedDate"
+                           EntriesMap="entriesMap"
+                           OnDateSelected="OnDateSelected" />
+        </div>
+
+        <div class="calendar-sidebar">
+            @if (selectedEntry != null)
+            {
+                <div class="entry-preview">
+                    <div class="preview-header">
+                        <h3>@selectedEntry.Title</h3>
+                        <span class="entry-date">@selectedEntry.Date.ToString("MMMM dd, yyyy")</span>
+                    </div>
+
+                    <div class="preview-mood">
+                        <span class="mood-emoji">@Mood.GetMoodEmoji(selectedEntry.PrimaryMood)</span>
+                        <span class="mood-label">@selectedEntry.PrimaryMood</span>
+                        @if (selectedEntry.SecondaryMoods.Any())
+                        {
+                            <div class="secondary-moods">
+                                @foreach (var mood in selectedEntry.SecondaryMoods)
+                                {
+                                    <span class="mood-tag">@Mood.GetMoodEmoji(mood) @mood</span>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <div class="preview-content">
+                        <p>@GetPreviewText(selectedEntry.Content)</p>
+                    </div>
+
+                    @if (selectedEntry.Tags.Any())
+                    {
+                        <div class="preview-tags">
+                            @foreach (var tag in selectedEntry.Tags)
+                            {
+                                <span class="tag">@tag.Name</span>
+                            }
+                        </div>
+                    }
+
+                    <div class="preview-metadata">
+                        <span class="word-count">@selectedEntry.WordCount words</span>
+                        <span class="updated">Updated: @selectedEntry.UpdatedAt.ToString("MMM dd, HH:mm")</span>
+                    </div>
+
+                    <div class="preview-actions">
+                        <button type="button" class="btn btn-primary" @onclick="EditEntry">Edit Entry</button>
+                        <button type="button" class="btn btn-secondary" @onclick="ViewFullEntry">View Full</button>
+                    </div>
+                </div>
+            }
+            else if (selectedDate.HasValue)
+            {
+                <div class="no-entry">
+                    <div class="no-entry-icon">No Entry</div>
+                    <h3>No Entry for This Day</h3>
+                    <p>@selectedDate.Value.ToString("MMMM dd, yyyy")</p>
+                    <button type="button" class="btn btn-primary" @onclick="CreateEntry">Create Entry</button>
+                </div>
+            }
+            else
+            {
+                <div class="select-date">
+                    <div class="select-icon">Calendar</div>
+                    <p>Select a date from the calendar to view or create an entry</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="calendar-stats">
+        <div class="stat-card">
+            <div class="stat-icon">Streak</div>
+            <div class="stat-content">
+                <span class="stat-value">@currentStreak</span>
+                <span class="stat-label">Current Streak</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">Total</div>
+            <div class="stat-content">
+                <span class="stat-value">@totalEntries</span>
+                <span class="stat-label">Total Entries</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">Month</div>
+            <div class="stat-content">
+                <span class="stat-value">@GetMonthlyEntryCount()</span>
+                <span class="stat-label">This Month</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private DateTime? selectedDate = null;
+    private JournalEntry? selectedEntry = null;
+    private Dictionary<DateTime, JournalEntry> entriesMap = new();
+    private int currentStreak = 0;
+    private int totalEntries = 0;
+
+    protected override void OnInitialized()
+    {
+        // Check if user is authenticated
+        if (!AppState.IsUserLoggedIn)
+        {
+            NavigationManager.NavigateTo("/login");
+            return;
+        }
+        
+        LoadCalendarData();
+    }
+    
+    private async Task LoadCalendarData()
+    {
+        // Load actual data from database
+        var entries = JournalService.GetEntriesByDateRange(
+            DateTime.Today.AddDays(-365), DateTime.Today); // Last year
+        
+        entriesMap = entries.ToDictionary(e => e.Date.Date, e => e);
+        
+        // Load statistics
+        var stats = JournalService.GetEntryStatistics();
+        var streaks = JournalService.GetStreaks();
+        
+        totalEntries = stats.TotalEntries;
+        currentStreak = streaks.CurrentStreak;
+    }
+
+    private void LoadSampleData()
+    {
+        // Sample data for demonstration
+        var sampleEntries = new List<JournalEntry>
+        {
+            new JournalEntry
+            {
+                Id = 1,
+                Date = DateTime.Today,
+                Title = "A Beautiful Day",
+                Content = "Today was amazing! I went for a walk in the park and enjoyed the sunshine. The weather was perfect, and I felt so grateful to be alive.",
+                PrimaryMood = MoodType.Happy,
+                SecondaryMoods = new List<MoodType> { MoodType.Grateful, MoodType.Relaxed },
+                Tags = new List<Tag> { new Tag { Name = "Nature" }, new Tag { Name = "Health" } },
+                CreatedAt = DateTime.Today,
+                UpdatedAt = DateTime.Today,
+                WordCount = 150
+            },
+            new JournalEntry
+            {
+                Id = 2,
+                Date = DateTime.Today.AddDays(-1),
+                Title = "Work Progress",
+                Content = "Made significant progress on the project today. Feeling productive and accomplished.",
+                PrimaryMood = MoodType.Confident,
+                Tags = new List<Tag> { new Tag { Name = "Work" } },
+                CreatedAt = DateTime.Today.AddDays(-1),
+                UpdatedAt = DateTime.Today.AddDays(-1),
+                WordCount = 80
+            },
+            new JournalEntry
+            {
+                Id = 3,
+                Date = DateTime.Today.AddDays(-3),
+                Title = "Quiet Reflection",
+                Content = "Spent some time thinking about my goals and aspirations. It's important to pause and reflect.",
+                PrimaryMood = MoodType.Thoughtful,
+                SecondaryMoods = new List<MoodType> { MoodType.Calm },
+                Tags = new List<Tag> { new Tag { Name = "Reflection" }, new Tag { Name = "Personal Growth" } },
+                CreatedAt = DateTime.Today.AddDays(-3),
+                UpdatedAt = DateTime.Today.AddDays(-3),
+                WordCount = 120
+            }
+        };
+
+        foreach (var entry in sampleEntries)
+        {
+            entry.CalculateWordCount();
+            entriesMap[entry.Date.Date] = entry;
+        }
+
+        totalEntries = sampleEntries.Count;
+        currentStreak = 2; // Sample streak
+    }
+
+    private void OnDateSelected(DateTime date)
+    {
+        selectedDate = date;
+        selectedEntry = entriesMap.ContainsKey(date.Date) ? entriesMap[date.Date] : null;
+    }
+
+    private string GetPreviewText(string content)
+    {
+        if (string.IsNullOrWhiteSpace(content))
+            return string.Empty;
+
+        return content.Length > 200 ? content.Substring(0, 200) + "..." : content;
+    }
+
+    private int GetMonthlyEntryCount()
+    {
+        return entriesMap.Values.Count(e => e.Date.Month == DateTime.Today.Month && e.Date.Year == DateTime.Today.Year);
+    }
+
+    private void EditEntry()
+    {
+        if (selectedEntry != null)
+        {
+            // Navigate to entry editor
+            NavigationManager.NavigateTo($"/entry/{selectedEntry.Date:yyyy-MM-dd}");
+        }
+    }
+
+    private void ViewFullEntry()
+    {
+        if (selectedEntry != null)
+        {
+            // Navigate to full entry view
+            NavigationManager.NavigateTo($"/entry/{selectedEntry.Date:yyyy-MM-dd}");
+        }
+    }
+
+    private void CreateEntry()
+    {
+        if (selectedDate.HasValue)
+        {
+            // Navigate to entry editor with date
+            NavigationManager.NavigateTo($"/entry/{selectedDate.Value:yyyy-MM-dd}");
+        }
+    }
+}

@@ -1,0 +1,103 @@
+@using journal_app.Models
+
+<div class="tag-selector">
+    <div class="tag-input-container">
+        <input type="text" 
+               class="tag-input" 
+               placeholder="Add tags..."
+               @bind="tagInput"
+               @onkeydown="HandleKeyDown" />
+        <button type="button" class="add-tag-btn" @onclick="AddTag">Add Tag</button>
+    </div>
+
+    @if (SelectedTags.Any())
+    {
+        <div class="selected-tags">
+            <h5>Selected Tags:</h5>
+            <div class="tag-list">
+                @foreach (var tag in SelectedTags)
+                {
+                    <span class="tag selected">
+                        @tag
+                        <button type="button" class="remove-tag" @onclick="() => RemoveTag(tag)">&times;</button>
+                    </span>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="predefined-tags">
+        <h5>Suggested Tags:</h5>
+        <div class="tag-list">
+            @foreach (var tag in GetFilteredPredefinedTags())
+            {
+                <button type="button" 
+                        class="tag @(SelectedTags.Contains(tag) ? "selected" : "")"
+                        @onclick="() => ToggleTag(tag)">
+                    @tag
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public List<string> SelectedTags { get; set; } = new();
+    
+    [Parameter]
+    public EventCallback<List<string>> OnTagsChanged { get; set; }
+
+    private string tagInput = string.Empty;
+    private List<string> predefinedTags = Tag.GetPreDefinedTags();
+
+    private List<string> GetFilteredPredefinedTags()
+    {
+        if (string.IsNullOrWhiteSpace(tagInput))
+        {
+            return predefinedTags.Take(15).ToList();
+        }
+
+        return predefinedTags
+            .Where(t => t.Contains(tagInput, StringComparison.OrdinalIgnoreCase))
+            .Take(15)
+            .ToList();
+    }
+
+    private async Task AddTag()
+    {
+        if (!string.IsNullOrWhiteSpace(tagInput) && !SelectedTags.Contains(tagInput.Trim()))
+        {
+            SelectedTags.Add(tagInput.Trim());
+            tagInput = string.Empty;
+            await OnTagsChanged.InvokeAsync(SelectedTags);
+        }
+    }
+
+    private async Task RemoveTag(string tag)
+    {
+        SelectedTags.Remove(tag);
+        await OnTagsChanged.InvokeAsync(SelectedTags);
+    }
+
+    private async Task ToggleTag(string tag)
+    {
+        if (SelectedTags.Contains(tag))
+        {
+            SelectedTags.Remove(tag);
+        }
+        else
+        {
+            SelectedTags.Add(tag);
+        }
+        await OnTagsChanged.InvokeAsync(SelectedTags);
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await AddTag();
+        }
+    }
+}

@@ -1,0 +1,183 @@
+@using journal_app.Models
+
+<div class="search-filter-panel">
+    <div class="search-box">
+        <input type="text" 
+               class="search-input" 
+               placeholder="Search by title or content..."
+               @bind="SearchQuery"
+               @bind:event="oninput"
+               @onkeyup="HandleSearch" />
+        <span class="search-icon">Search</span>
+    </div>
+
+    <div class="filter-section">
+        <button type="button" class="filter-toggle" @onclick="ToggleFilters">
+            <span>Filters</span>
+            <span class="filter-icon">@(showFilters ? "▼" : "▶")</span>
+        </button>
+
+        @if (showFilters)
+        {
+            <div class="filter-content">
+                <div class="filter-group">
+                    <label>Date Range</label>
+                    <div class="date-range">
+                        <input type="date" class="form-control" @bind="StartDate" @bind:event="onchange" />
+                        <span>to</span>
+                        <input type="date" class="form-control" @bind="EndDate" @bind:event="onchange" />
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label>Mood Categories</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" @bind="FilterPositive" @bind:event="onchange" />
+                            <span>Positive</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" @bind="FilterNeutral" @bind:event="onchange" />
+                            <span>Neutral</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" @bind="FilterNegative" @bind:event="onchange" />
+                            <span>Negative</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label>Tags</label>
+                    <div class="tag-filter-list">
+                        @foreach (var tag in AvailableTags)
+                        {
+                            var isSelected = SelectedFilterTags.Contains(tag);
+                            <button type="button" 
+                                    class="filter-tag @(isSelected ? "selected" : "")"
+                                    @onclick="() => ToggleTagFilter(tag)">
+                                @tag
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div class="filter-actions">
+                    <button type="button" class="btn btn-secondary" @onclick="ClearFilters">Clear All</button>
+                    <button type="button" class="btn btn-primary" @onclick="ApplyFilters">Apply Filters</button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string SearchQuery { get; set; } = string.Empty;
+    
+    [Parameter]
+    public EventCallback<string> SearchQueryChanged { get; set; }
+    
+    [Parameter]
+    public DateTime? StartDate { get; set; }
+    
+    [Parameter]
+    public EventCallback<DateTime?> StartDateChanged { get; set; }
+    
+    [Parameter]
+    public DateTime? EndDate { get; set; }
+    
+    [Parameter]
+    public EventCallback<DateTime?> EndDateChanged { get; set; }
+    
+    [Parameter]
+    public bool FilterPositive { get; set; } = true;
+    
+    [Parameter]
+    public EventCallback<bool> FilterPositiveChanged { get; set; }
+    
+    [Parameter]
+    public bool FilterNeutral { get; set; } = true;
+    
+    [Parameter]
+    public EventCallback<bool> FilterNeutralChanged { get; set; }
+    
+    [Parameter]
+    public bool FilterNegative { get; set; } = true;
+    
+    [Parameter]
+    public EventCallback<bool> FilterNegativeChanged { get; set; }
+    
+    [Parameter]
+    public List<string> SelectedFilterTags { get; set; } = new();
+    
+    [Parameter]
+    public List<string> AvailableTags { get; set; } = new();
+    
+    [Parameter]
+    public EventCallback OnFiltersChanged { get; set; }
+
+    private bool showFilters = false;
+
+    private void ToggleFilters()
+    {
+        showFilters = !showFilters;
+    }
+
+    private async Task HandleSearch()
+    {
+        await SearchQueryChanged.InvokeAsync(SearchQuery);
+        await OnFiltersChanged.InvokeAsync();
+    }
+
+    private async Task OnDateChanged()
+    {
+        await OnFiltersChanged.InvokeAsync();
+    }
+
+    private void ToggleTagFilter(string tag)
+    {
+        if (SelectedFilterTags.Contains(tag))
+        {
+            SelectedFilterTags.Remove(tag);
+        }
+        else
+        {
+            SelectedFilterTags.Add(tag);
+        }
+    }
+
+    private async Task OnFilterChanged()
+    {
+        await OnFiltersChanged.InvokeAsync();
+    }
+
+    private async Task ApplyFilters()
+    {
+        await OnFiltersChanged.InvokeAsync();
+    }
+
+    private async Task ClearFilters()
+    {
+        SearchQuery = string.Empty;
+        await SearchQueryChanged.InvokeAsync(SearchQuery);
+        
+        StartDate = null;
+        await StartDateChanged.InvokeAsync(StartDate);
+        
+        EndDate = null;
+        await EndDateChanged.InvokeAsync(EndDate);
+        
+        FilterPositive = true;
+        await FilterPositiveChanged.InvokeAsync(FilterPositive);
+        
+        FilterNeutral = true;
+        await FilterNeutralChanged.InvokeAsync(FilterNeutral);
+        
+        FilterNegative = true;
+        await FilterNegativeChanged.InvokeAsync(FilterNegative);
+        
+        SelectedFilterTags.Clear();
+        await OnFiltersChanged.InvokeAsync();
+    }
+}

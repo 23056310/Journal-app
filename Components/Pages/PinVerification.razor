@@ -1,0 +1,215 @@
+@page "/pin-verification"
+@using journal_app.Services
+@inject NavigationManager NavigationManager
+@inject UserService UserService
+
+<div class="pin-verification-page">
+    <div class="pin-container">
+        <h2>Enter PIN</h2>
+        <p class="pin-instruction">Please enter your 4-digit PIN to unlock your journal</p>
+        
+        <div class="pin-input-container">
+            <input type="password" 
+                   class="pin-input" 
+                   maxlength="1" 
+                   @ref="inputRefs[0]" 
+                   @bind="pinDigits[0]" 
+                   @oninput="() => MoveToNext(0, 1)" 
+                   @onkeydown="e => HandleBackspace(0, e)" />
+            <input type="password" 
+                   class="pin-input" 
+                   maxlength="1" 
+                   @ref="inputRefs[1]" 
+                   @bind="pinDigits[1]" 
+                   @oninput="() => MoveToNext(1, 2)" 
+                   @onkeydown="e => HandleBackspace(1, e)" />
+            <input type="password" 
+                   class="pin-input" 
+                   maxlength="1" 
+                   @ref="inputRefs[2]" 
+                   @bind="pinDigits[2]" 
+                   @oninput="() => MoveToNext(2, 3)" 
+                   @onkeydown="e => HandleBackspace(2, e)" />
+            <input type="password" 
+                   class="pin-input" 
+                   maxlength="1" 
+                   @ref="inputRefs[3]" 
+                   @bind="pinDigits[3]" 
+                   @onkeydown="e => HandleBackspace(3, e)" />
+        </div>
+        
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger mt-3">
+                @errorMessage
+            </div>
+        }
+        
+        <button type="button" 
+                class="btn btn-primary btn-block mt-4" 
+                @onclick="VerifyPin" 
+                disabled="@isVerifying">
+            @if (isVerifying)
+            {
+                <span>Verifying...</span>
+            }
+            else
+            {
+                <span>Unlock Journal</span>
+            }
+        </button>
+    </div>
+</div>
+
+<style>
+    .pin-verification-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+    }
+    
+    .pin-container {
+        width: 100%;
+        max-width: 400px;
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    
+    .pin-container h2 {
+        margin-bottom: 1rem;
+        color: #333;
+    }
+    
+    .pin-instruction {
+        color: #666;
+        margin-bottom: 1.5rem;
+    }
+    
+    .pin-input-container {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 1.5rem;
+    }
+    
+    .pin-input {
+        width: 60px;
+        height: 60px;
+        text-align: center;
+        font-size: 1.5rem;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        transition: border-color 0.3s;
+    }
+    
+    .pin-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+    
+    .btn-block {
+        width: 100%;
+    }
+    
+    .alert {
+        padding: 0.75rem;
+        border-radius: 5px;
+        margin-top: 1rem;
+    }
+    
+    .alert-danger {
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+    }
+</style>
+
+@code {
+    private ElementReference[] inputRefs = new ElementReference[4];
+    private string[] pinDigits = new string[4] { "", "", "", "" };
+    private string errorMessage = string.Empty;
+    private bool isVerifying = false;
+    
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Focus on the first input
+            inputRefs[0].FocusAsync();
+        }
+    }
+    
+    private async Task MoveToNext(int currentIndex, int nextIndex)
+    {
+        if (!string.IsNullOrEmpty(pinDigits[currentIndex]) && nextIndex < 4)
+        {
+            await inputRefs[nextIndex].FocusAsync();
+        }
+    }
+    
+    private async Task HandleBackspace(int currentIndex, KeyboardEventArgs e)
+    {
+        if (e.Key == "Backspace" && string.IsNullOrEmpty(pinDigits[currentIndex]) && currentIndex > 0)
+        {
+            // Move to previous input and clear it
+            await inputRefs[currentIndex - 1].FocusAsync();
+            pinDigits[currentIndex - 1] = "";
+        }
+    }
+    
+    private async Task VerifyPin()
+    {
+        var pin = string.Join("", pinDigits);
+        
+        if (pin.Length != 4)
+        {
+            errorMessage = "Please enter a 4-digit PIN.";
+            return;
+        }
+        
+        isVerifying = true;
+        errorMessage = string.Empty;
+        
+        try
+        {
+            var userId = AppState.CurrentUser?.Id ?? 0;
+            if (userId == 0)
+            {
+                errorMessage = "User not found.";
+                return;
+            }
+            
+            var result = UserService.VerifyUserPin(userId, pin);
+            
+            if (result.Success)
+            {
+                // PIN verified - navigate to dashboard
+                NavigationManager.NavigateTo("/dashboard");
+            }
+            else
+            {
+                errorMessage = result.Message;
+                
+                // Clear the PIN inputs
+                for (int i = 0; i < 4; i++)
+                {
+                    pinDigits[i] = "";
+                }
+                
+                // Focus on the first input
+                await inputRefs[0].FocusAsync();
+            }
+        }
+        finally
+        {
+            isVerifying = false;
+        }
+    }
+}

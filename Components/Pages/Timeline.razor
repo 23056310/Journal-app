@@ -1,0 +1,341 @@
+@page "/timeline"
+@using journal_app.Models
+@inject NavigationManager NavigationManager
+@inject JournalService JournalService
+@inject UserService UserService
+
+<div class="timeline-page">
+    <div class="page-header">
+        <h2>Timeline</h2>
+        <p class="page-description">View all your journal entries in chronological order</p>
+    </div>
+
+    <div class="timeline-controls">
+        <div class="view-options">
+            <button type="button" 
+                    class="view-btn @(viewMode == "list" ? "active" : "")"
+                    @onclick='() => viewMode = "list"'>
+                List View
+            </button>
+            <button type="button" 
+                    class="view-btn @(viewMode == "grid" ? "active" : "")"
+                    @onclick='() => viewMode = "grid"'>
+                Grid View
+            </button>
+        </div>
+
+        <div class="sort-options">
+            <label>Sort by:</label>
+            <select class="form-select" @bind="sortOrder">
+                <option value="desc">Newest First</option>
+                <option value="asc">Oldest First</option>
+            </select>
+        </div>
+    </div>
+
+    @if (!entries.Any())
+    {
+        <div class="no-entries">
+            <div class="no-entries-icon">No Entries</div>
+            <h3>No Journal Entries Yet</h3>
+            <p>Start your journaling journey today!</p>
+            <button type="button" class="btn btn-primary" @onclick="CreateNewEntry">Create Your First Entry</button>
+        </div>
+    }
+    else
+    {
+        <div class="timeline-container @viewMode">
+            @foreach (var entry in GetPagedEntries())
+            {
+                <div class="timeline-item" @onclick="() => ViewEntry(entry)">
+                    <div class="entry-date-badge">
+                        <span class="day">@entry.Date.Day</span>
+                        <span class="month">@entry.Date.ToString("MMM")</span>
+                        <span class="year">@entry.Date.Year</span>
+                    </div>
+
+                    <div class="entry-card">
+                        <div class="entry-header">
+                            <h3 class="entry-title">@entry.Title</h3>
+                            <div class="entry-mood">
+                                <span class="mood-emoji">@Mood.GetMoodEmoji(entry.PrimaryMood)</span>
+                                <span class="mood-label">@entry.PrimaryMood</span>
+                            </div>
+                        </div>
+
+                        @if (entry.SecondaryMoods.Any())
+                        {
+                            <div class="secondary-moods">
+                                @foreach (var mood in entry.SecondaryMoods)
+                                {
+                                    <span class="mood-badge">@Mood.GetMoodEmoji(mood)</span>
+                                }
+                            </div>
+                        }
+
+                        <div class="entry-content-preview">
+                            @GetPreviewText(entry.Content)
+                        </div>
+
+                        @if (entry.Tags.Any())
+                        {
+                            <div class="entry-tags">
+                                @foreach (var tag in entry.Tags.Take(5))
+                                {
+                                    <span class="tag">@tag.Name</span>
+                                }
+                                @if (entry.Tags.Count > 5)
+                                {
+                                    <span class="tag-more">+@(entry.Tags.Count - 5) more</span>
+                                }
+                            </div>
+                        }
+
+                        <div class="entry-footer">
+                            <div class="entry-meta">
+                                <span class="word-count">@entry.WordCount words</span>
+                                @if (entry.Category != null)
+                                {
+                                    <span class="category-badge" style="background-color: @entry.Category.Color">
+                                        @entry.Category.Name
+                                    </span>
+                                }
+                            </div>
+                            <div class="entry-actions">
+                                <button type="button" class="btn-icon" title="Edit" @onclick:stopPropagation="true" @onclick="() => EditEntry(entry)">Edit</button>
+                                <button type="button" class="btn-icon" title="Delete" @onclick:stopPropagation="true" @onclick="() => DeleteEntry(entry)">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="pagination">
+            <button type="button" 
+                    class="btn btn-secondary" 
+                    disabled="@(currentPage == 1)"
+                    @onclick="PreviousPage">
+                Previous
+            </button>
+            
+            <div class="page-info">
+                Page @currentPage of @GetTotalPages()
+                <span class="entry-count">(@GetStartIndex() - @GetEndIndex() of @GetFilteredEntries().Count entries)</span>
+            </div>
+
+            <button type="button" 
+                    class="btn btn-secondary" 
+                    disabled="@(currentPage >= GetTotalPages())"
+                    @onclick="NextPage">
+                Next
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    private List<JournalEntry> entries = new();
+    private string viewMode = "list";
+    private string sortOrder = "desc";
+    private int currentPage = 1;
+    private int itemsPerPage = 10;
+
+    protected override void OnInitialized()
+    {
+        // Check if user is authenticated
+        if (!AppState.IsUserLoggedIn)
+        {
+            NavigationManager.NavigateTo("/login");
+            return;
+        }
+        
+        LoadTimelineData();
+    }
+    
+    private async Task LoadTimelineData()
+    {
+        // Load actual data from database
+        var entries = JournalService.GetEntriesByDateRange(
+            DateTime.Today.AddDays(-365), DateTime.Today); // Last year
+        
+        this.entries = entries.Any() ? entries : GetSampleEntries();
+    }
+
+    private List<JournalEntry> GetSampleEntries()
+    {
+        return new List<JournalEntry>
+        {
+            new JournalEntry
+            {
+                Id = 1,
+                Date = DateTime.Today,
+                Title = "A Beautiful Day",
+                Content = "Today was amazing! I went for a walk in the park and enjoyed the sunshine. The weather was perfect, and I felt so grateful to be alive. I met up with some friends and we had a wonderful time catching up. It's days like these that remind me how important it is to appreciate the little things in life.",
+                PrimaryMood = MoodType.Happy,
+                SecondaryMoods = new List<MoodType> { MoodType.Grateful, MoodType.Relaxed },
+                Tags = new List<Tag> 
+                { 
+                    new Tag { Name = "Nature" }, 
+                    new Tag { Name = "Health" },
+                    new Tag { Name = "Friends" }
+                },
+                Category = new Category { Name = "Personal", Color = "#6366f1" },
+                CreatedAt = DateTime.Today,
+                UpdatedAt = DateTime.Today,
+                WordCount = 150
+            },
+            new JournalEntry
+            {
+                Id = 2,
+                Date = DateTime.Today.AddDays(-1),
+                Title = "Work Progress",
+                Content = "Made significant progress on the project today. Feeling productive and accomplished. The team meeting went well and we're on track to meet our deadline.",
+                PrimaryMood = MoodType.Confident,
+                Tags = new List<Tag> { new Tag { Name = "Work" }, new Tag { Name = "Career" } },
+                Category = new Category { Name = "Work", Color = "#ec4899" },
+                CreatedAt = DateTime.Today.AddDays(-1),
+                UpdatedAt = DateTime.Today.AddDays(-1),
+                WordCount = 80
+            },
+            new JournalEntry
+            {
+                Id = 3,
+                Date = DateTime.Today.AddDays(-2),
+                Title = "Workout Session",
+                Content = "Had an intense workout session at the gym today. Pushed myself harder than usual and felt amazing afterwards. My fitness journey is really paying off.",
+                PrimaryMood = MoodType.Excited,
+                SecondaryMoods = new List<MoodType> { MoodType.Confident },
+                Tags = new List<Tag> { new Tag { Name = "Fitness" }, new Tag { Name = "Exercise" } },
+                Category = new Category { Name = "Health", Color = "#10b981" },
+                CreatedAt = DateTime.Today.AddDays(-2),
+                UpdatedAt = DateTime.Today.AddDays(-2),
+                WordCount = 95
+            },
+            new JournalEntry
+            {
+                Id = 4,
+                Date = DateTime.Today.AddDays(-3),
+                Title = "Quiet Reflection",
+                Content = "Spent some time thinking about my goals and aspirations. It's important to pause and reflect on where you're going in life.",
+                PrimaryMood = MoodType.Thoughtful,
+                SecondaryMoods = new List<MoodType> { MoodType.Calm },
+                Tags = new List<Tag> { new Tag { Name = "Reflection" }, new Tag { Name = "Personal Growth" } },
+                Category = new Category { Name = "Personal", Color = "#6366f1" },
+                CreatedAt = DateTime.Today.AddDays(-3),
+                UpdatedAt = DateTime.Today.AddDays(-3),
+                WordCount = 120
+            },
+            new JournalEntry
+            {
+                Id = 5,
+                Date = DateTime.Today.AddDays(-5),
+                Title = "Stressful Day",
+                Content = "Today was challenging. Work was overwhelming and I felt stressed throughout the day. Need to find better ways to manage stress.",
+                PrimaryMood = MoodType.Stressed,
+                SecondaryMoods = new List<MoodType> { MoodType.Anxious },
+                Tags = new List<Tag> { new Tag { Name = "Work" }, new Tag { Name = "Self-care" } },
+                Category = new Category { Name = "Work", Color = "#ec4899" },
+                CreatedAt = DateTime.Today.AddDays(-5),
+                UpdatedAt = DateTime.Today.AddDays(-5),
+                WordCount = 110
+            }
+        };
+    }
+
+
+
+    private List<JournalEntry> GetFilteredEntries()
+    {
+        var filtered = entries.AsEnumerable();
+
+        if (sortOrder == "desc")
+        {
+            filtered = filtered.OrderByDescending(e => e.Date);
+        }
+        else
+        {
+            filtered = filtered.OrderBy(e => e.Date);
+        }
+
+        return filtered.ToList();
+    }
+
+    private List<JournalEntry> GetPagedEntries()
+    {
+        var filtered = GetFilteredEntries();
+        return filtered
+            .Skip((currentPage - 1) * itemsPerPage)
+            .Take(itemsPerPage)
+            .ToList();
+    }
+
+    private int GetTotalPages()
+    {
+        var total = GetFilteredEntries().Count;
+        return (int)Math.Ceiling((double)total / itemsPerPage);
+    }
+
+    private int GetStartIndex()
+    {
+        return (currentPage - 1) * itemsPerPage + 1;
+    }
+
+    private int GetEndIndex()
+    {
+        return Math.Min(currentPage * itemsPerPage, GetFilteredEntries().Count);
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < GetTotalPages())
+        {
+            currentPage++;
+        }
+    }
+
+    private string GetPreviewText(string content)
+    {
+        if (string.IsNullOrWhiteSpace(content))
+            return string.Empty;
+
+        return content.Length > 150 ? content.Substring(0, 150) + "..." : content;
+    }
+
+    private void ViewEntry(JournalEntry entry)
+    {
+        // Navigate to entry view
+        NavigationManager.NavigateTo($"/entry/{entry.Date:yyyy-MM-dd}");
+    }
+
+    private void EditEntry(JournalEntry entry)
+    {
+        // Navigate to entry editor
+        NavigationManager.NavigateTo($"/entry/{entry.Date:yyyy-MM-dd}");
+    }
+
+    private void DeleteEntry(JournalEntry entry)
+    {
+        // Delete the entry
+        var result = JournalService.DeleteEntry(entry.Id);
+        if (result.Success)
+        {
+            // Refresh the list
+            entries.Remove(entry);
+        }
+    }
+
+    private void CreateNewEntry()
+    {
+        // Navigate to new entry
+        NavigationManager.NavigateTo("/entry");
+    }
+}

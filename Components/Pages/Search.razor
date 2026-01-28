@@ -1,0 +1,312 @@
+@page "/search"
+@using journal_app.Models
+@using journal_app.Components.Shared
+@inject NavigationManager NavigationManager
+@inject JournalService JournalService
+@inject UserService UserService
+
+<div class="search-page">
+    <div class="page-header">
+        <h2>Search & Filter</h2>
+        <p class="page-description">Find your journal entries by content, mood, tags, and more</p>
+    </div>
+
+    <SearchFilterPanel @bind-SearchQuery="searchQuery"
+                      @bind-StartDate="startDate"
+                      @bind-EndDate="endDate"
+                      @bind-FilterPositive="filterPositive"
+                      @bind-FilterNeutral="filterNeutral"
+                      @bind-FilterNegative="filterNegative"
+                      SelectedFilterTags="selectedTags"
+                      AvailableTags="availableTags"
+                      OnFiltersChanged="ApplyFilters" />
+
+    <div class="search-results">
+        <div class="results-header">
+            <h3>Search Results</h3>
+            <span class="results-count">@filteredEntries.Count @(filteredEntries.Count == 1 ? "entry" : "entries") found</span>
+        </div>
+
+        @if (!filteredEntries.Any())
+        {
+            <div class="no-results">
+                <div class="no-results-icon">No Results</div>
+                <h3>No Entries Found</h3>
+                <p>Try adjusting your search criteria or filters</p>
+            </div>
+        }
+        else
+        {
+            <div class="results-list">
+                @foreach (var entry in filteredEntries)
+                {
+                    <div class="result-card" @onclick="() => ViewEntry(entry)">
+                        <div class="result-header">
+                            <div class="result-date">
+                                <span class="date-day">@entry.Date.Day</span>
+                                <span class="date-month">@entry.Date.ToString("MMM yyyy")</span>
+                            </div>
+                            <div class="result-title-area">
+                                <h3 class="result-title">@HighlightSearchTerm(entry.Title)</h3>
+                                <div class="result-mood">
+                                    <span class="mood-emoji">@Mood.GetMoodEmoji(entry.PrimaryMood)</span>
+                                    <span class="mood-label">@entry.PrimaryMood</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-content">
+                            @((MarkupString)HighlightSearchTerm(GetPreviewText(entry.Content)))
+                        </div>
+
+                        @if (entry.Tags.Any())
+                        {
+                            <div class="result-tags">
+                                @foreach (var tag in entry.Tags.Take(5))
+                                {
+                                    <span class="tag @(selectedTags.Contains(tag.Name) ? "highlighted" : "")">
+                                        @tag.Name
+                                    </span>
+                                }
+                            </div>
+                        }
+
+                        <div class="result-footer">
+                            <span class="word-count">@entry.WordCount words</span>
+                            @if (entry.Category != null)
+                            {
+                                <span class="category-badge" style="background-color: @entry.Category.Color">
+                                    @entry.Category.Name
+                                </span>
+                            }
+                            <span class="updated-date">@entry.UpdatedAt.ToString("MMM dd, yyyy")</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="search-tips">
+        <h4>Search Tips</h4>
+        <ul>
+            <li>Use keywords to search in titles and content</li>
+            <li>Filter by date range to narrow down results</li>
+            <li>Select mood categories to find entries by feeling</li>
+            <li>Use tags to find entries by topic or theme</li>
+        </ul>
+    </div>
+</div>
+
+@code {
+    private string searchQuery = string.Empty;
+    private DateTime? startDate;
+    private DateTime? endDate;
+    private bool filterPositive = true;
+    private bool filterNeutral = true;
+    private bool filterNegative = true;
+    private List<string> selectedTags = new();
+    private List<string> availableTags = new();
+    private List<JournalEntry> allEntries = new();
+    private List<JournalEntry> filteredEntries = new();
+
+    protected override void OnInitialized()
+    {
+        // Check if user is authenticated
+        if (!AppState.IsUserLoggedIn)
+        {
+            NavigationManager.NavigateTo("/login");
+            return;
+        }
+        
+        LoadSearchData();
+        ApplyFilters();
+    }
+    
+    private async Task LoadSearchData()
+    {
+        // Load actual data from database
+        allEntries = JournalService.GetEntriesByDateRange(
+            DateTime.Today.AddDays(-365), DateTime.Today); // Last year
+        
+        if (!allEntries.Any())
+        {
+            // Fallback to sample data if no entries exist
+            allEntries = GetSampleEntries();
+        }
+        
+        availableTags = allEntries
+            .SelectMany(e => e.Tags)
+            .Select(t => t.Name)
+            .Distinct()
+            .OrderBy(t => t)
+            .ToList();
+    }
+
+    private List<JournalEntry> GetSampleEntries()
+    {
+        var entries = new List<JournalEntry>
+        {
+            new JournalEntry
+            {
+                Id = 1,
+                Date = DateTime.Today,
+                Title = "A Beautiful Day in the Park",
+                Content = "Today was amazing! I went for a walk in the park and enjoyed the sunshine. The weather was perfect, and I felt so grateful to be alive. I met up with some friends and we had a wonderful time catching up.",
+                PrimaryMood = MoodType.Happy,
+                SecondaryMoods = new List<MoodType> { MoodType.Grateful, MoodType.Relaxed },
+                Tags = new List<Tag> { new Tag { Name = "Nature" }, new Tag { Name = "Health" }, new Tag { Name = "Friends" } },
+                Category = new Category { Name = "Personal", Color = "#6366f1" },
+                UpdatedAt = DateTime.Today,
+                WordCount = 150
+            },
+            new JournalEntry
+            {
+                Id = 2,
+                Date = DateTime.Today.AddDays(-1),
+                Title = "Work Progress and Team Meeting",
+                Content = "Made significant progress on the project today. Feeling productive and accomplished. The team meeting went well and we're on track to meet our deadline.",
+                PrimaryMood = MoodType.Confident,
+                Tags = new List<Tag> { new Tag { Name = "Work" }, new Tag { Name = "Career" } },
+                Category = new Category { Name = "Work", Color = "#ec4899" },
+                UpdatedAt = DateTime.Today.AddDays(-1),
+                WordCount = 80
+            },
+            new JournalEntry
+            {
+                Id = 3,
+                Date = DateTime.Today.AddDays(-2),
+                Title = "Intense Workout Session",
+                Content = "Had an intense workout session at the gym today. Pushed myself harder than usual and felt amazing afterwards. My fitness journey is really paying off.",
+                PrimaryMood = MoodType.Excited,
+                SecondaryMoods = new List<MoodType> { MoodType.Confident },
+                Tags = new List<Tag> { new Tag { Name = "Fitness" }, new Tag { Name = "Exercise" }, new Tag { Name = "Health" } },
+                Category = new Category { Name = "Health", Color = "#10b981" },
+                UpdatedAt = DateTime.Today.AddDays(-2),
+                WordCount = 95
+            },
+            new JournalEntry
+            {
+                Id = 4,
+                Date = DateTime.Today.AddDays(-3),
+                Title = "Quiet Reflection Time",
+                Content = "Spent some time thinking about my goals and aspirations. It's important to pause and reflect on where you're going in life.",
+                PrimaryMood = MoodType.Thoughtful,
+                SecondaryMoods = new List<MoodType> { MoodType.Calm },
+                Tags = new List<Tag> { new Tag { Name = "Reflection" }, new Tag { Name = "Personal Growth" } },
+                Category = new Category { Name = "Personal", Color = "#6366f1" },
+                UpdatedAt = DateTime.Today.AddDays(-3),
+                WordCount = 120
+            },
+            new JournalEntry
+            {
+                Id = 5,
+                Date = DateTime.Today.AddDays(-5),
+                Title = "Stressful Day at Work",
+                Content = "Today was challenging. Work was overwhelming and I felt stressed throughout the day. Need to find better ways to manage stress and take care of myself.",
+                PrimaryMood = MoodType.Stressed,
+                SecondaryMoods = new List<MoodType> { MoodType.Anxious },
+                Tags = new List<Tag> { new Tag { Name = "Work" }, new Tag { Name = "Self-care" } },
+                Category = new Category { Name = "Work", Color = "#ec4899" },
+                UpdatedAt = DateTime.Today.AddDays(-5),
+                WordCount = 110
+            }
+        };
+
+        foreach (var entry in entries)
+        {
+            entry.CalculateWordCount();
+        }
+        
+        return entries;
+    }
+
+
+
+    private void ApplyFilters()
+    {
+        filteredEntries = allEntries.Where(entry =>
+        {
+            // Search query filter
+            if (!string.IsNullOrWhiteSpace(searchQuery))
+            {
+                var query = searchQuery.ToLower();
+                if (!entry.Title.ToLower().Contains(query) && !entry.Content.ToLower().Contains(query))
+                {
+                    return false;
+                }
+            }
+
+            // Date range filter
+            if (startDate.HasValue && entry.Date.Date < startDate.Value.Date)
+            {
+                return false;
+            }
+            if (endDate.HasValue && entry.Date.Date > endDate.Value.Date)
+            {
+                return false;
+            }
+
+            // Mood category filter
+            var moodCategory = Mood.GetMoodCategory(entry.PrimaryMood);
+            if (!filterPositive && moodCategory == MoodCategory.Positive)
+            {
+                return false;
+            }
+            if (!filterNeutral && moodCategory == MoodCategory.Neutral)
+            {
+                return false;
+            }
+            if (!filterNegative && moodCategory == MoodCategory.Negative)
+            {
+                return false;
+            }
+
+            // Tags filter
+            if (selectedTags.Any())
+            {
+                if (!entry.Tags.Any(t => selectedTags.Contains(t.Name)))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }).ToList();
+
+        StateHasChanged();
+    }
+
+    private string GetPreviewText(string content)
+    {
+        if (string.IsNullOrWhiteSpace(content))
+            return string.Empty;
+
+        return content.Length > 200 ? content.Substring(0, 200) + "..." : content;
+    }
+
+    private string HighlightSearchTerm(string text)
+    {
+        if (string.IsNullOrWhiteSpace(searchQuery) || string.IsNullOrWhiteSpace(text))
+        {
+            return text;
+        }
+
+        var index = text.IndexOf(searchQuery, StringComparison.OrdinalIgnoreCase);
+        if (index >= 0)
+        {
+            var before = text.Substring(0, index);
+            var match = text.Substring(index, searchQuery.Length);
+            var after = text.Substring(index + searchQuery.Length);
+            return $"{before}<mark>{match}</mark>{after}";
+        }
+
+        return text;
+    }
+
+    private void ViewEntry(JournalEntry entry)
+    {
+        // Navigate to entry view
+        NavigationManager.NavigateTo($"/entry/{entry.Date:yyyy-MM-dd}");
+    }
+}

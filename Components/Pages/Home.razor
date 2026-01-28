@@ -1,0 +1,410 @@
+﻿@page "/"
+@using journal_app.Models
+@inject NavigationManager NavigationManager
+@inject UserService UserService
+@inject JournalService JournalService
+
+<div class="auth-page">
+    <div class="auth-container">
+        <div class="auth-forms-container">
+            <!-- Login Form -->
+            <div class="auth-form login-form @(!showLoginForm ? "hidden" : "")">
+                <h2>Login to Your Journal</h2>
+                
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" 
+                           id="login-username" 
+                           class="form-control" 
+                           @bind="loginUsername" 
+                           placeholder="Enter your username" />
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" 
+                           id="login-password" 
+                           class="form-control" 
+                           @bind="loginPassword" 
+                           placeholder="Enter your password" />
+                </div>
+                
+                <button type="button" 
+                        class="btn btn-primary btn-block" 
+                        @onclick="HandleLogin" 
+                        disabled="@isLoggingIn">
+                    @if (isLoggingIn)
+                    {
+                        <span>Logging in...</span>
+                    }
+                    else
+                    {
+                        <span>Login</span>
+                    }
+                </button>
+                
+                @if (!string.IsNullOrEmpty(loginErrorMessage))
+                {
+                    <div class="alert alert-danger mt-3">
+                        @loginErrorMessage
+                    </div>
+                }
+                
+                <div class="auth-switch">
+                    <p>Don't have an account? <a href="#" @onclick="ToggleToRegister">Register here</a></p>
+                </div>
+            </div>
+            
+            <!-- Register Form -->
+            <div class="auth-form register-form @(showLoginForm ? "hidden" : "")">
+                <h2>Create Account</h2>
+                
+                <div class="form-group">
+                    <label for="register-username">Username</label>
+                    <input type="text" 
+                           id="register-username" 
+                           class="form-control" 
+                           @bind="registerUsername" 
+                           placeholder="Choose a username" />
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <input type="password" 
+                           id="register-password" 
+                           class="form-control" 
+                           @bind="registerPassword" 
+                           placeholder="Create a password (min 6 characters)" />
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm-password">Confirm Password</label>
+                    <input type="password" 
+                           id="confirm-password" 
+                           class="form-control" 
+                           @bind="confirmPassword" 
+                           placeholder="Confirm your password" />
+                </div>
+                
+                <button type="button" 
+                        class="btn btn-primary btn-block" 
+                        @onclick="HandleRegister" 
+                        disabled="@isRegistering">
+                    @if (isRegistering)
+                    {
+                        <span>Creating Account...</span>
+                    }
+                    else
+                    {
+                        <span>Register</span>
+                    }
+                </button>
+                
+                @if (!string.IsNullOrEmpty(registerErrorMessage))
+                {
+                    <div class="alert alert-danger mt-3">
+                        @registerErrorMessage
+                    </div>
+                }
+                
+                @if (!string.IsNullOrEmpty(registerSuccessMessage))
+                {
+                    <div class="alert alert-success mt-3">
+                        @registerSuccessMessage
+                    </div>
+                }
+                
+                <div class="auth-switch">
+                    <p>Already have an account? <a href="#" @onclick="ToggleToLogin">Login here</a></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="auth-welcome">
+            <h1>Welcome to Your Journal</h1>
+            <p>Capture your thoughts, track your moods, and reflect on your journey</p>
+            <div class="features-preview">
+                <div class="feature">
+                    <div class="feature-icon">J</div>
+                    <h3>Journal Entries</h3>
+                    <p>Write and organize your daily thoughts</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">M</div>
+                    <h3>Mood Tracking</h3>
+                    <p>Track your emotions and feelings</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">A</div>
+                    <h3>Analytics</h3>
+                    <p>Gain insights from your journaling habits</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+    }
+    
+    .auth-container {
+        display: flex;
+        width: 100%;
+        max-width: 900px;
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+    
+    .auth-forms-container {
+        flex: 1;
+        padding: 2rem;
+        min-width: 350px;
+    }
+    
+    .auth-welcome {
+        flex: 1;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    
+    .auth-welcome h1 {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+    
+    .auth-welcome p {
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+        opacity: 0.9;
+    }
+    
+    .features-preview {
+        display: grid;
+        gap: 1.5rem;
+    }
+    
+    .feature {
+        text-align: center;
+    }
+    
+    .feature-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .feature h3 {
+        margin: 0.5rem 0;
+    }
+    
+    .feature p {
+        opacity: 0.8;
+        margin: 0;
+    }
+    
+    .auth-form h2 {
+        text-align: center;
+        margin-bottom: 1.5rem;
+        color: #333;
+    }
+    
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #555;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+    }
+    
+    .btn-block {
+        width: 100%;
+    }
+    
+    .alert {
+        padding: 0.75rem;
+        border-radius: 5px;
+        margin-top: 1rem;
+    }
+    
+    .alert-danger {
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+    }
+    
+    .alert-success {
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+    }
+    
+    .auth-switch {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #eee;
+    }
+    
+    .auth-switch a {
+        color: #667eea;
+        text-decoration: none;
+    }
+    
+    .auth-switch a:hover {
+        text-decoration: underline;
+    }
+    
+    .hidden {
+        display: none;
+    }
+</style>
+
+@code {
+    private bool showLoginForm = true;
+    private bool isLoggingIn = false;
+    private bool isRegistering = false;
+    
+    // Login fields
+    private string loginUsername = string.Empty;
+    private string loginPassword = string.Empty;
+    private string loginErrorMessage = string.Empty;
+    
+    // Register fields
+    private string registerUsername = string.Empty;
+    private string registerPassword = string.Empty;
+    private string confirmPassword = string.Empty;
+    private string registerErrorMessage = string.Empty;
+    private string registerSuccessMessage = string.Empty;
+    
+    private void ToggleToRegister()
+    {
+        showLoginForm = false;
+        loginErrorMessage = string.Empty;
+        registerErrorMessage = string.Empty;
+        registerSuccessMessage = string.Empty;
+    }
+    
+    private void ToggleToLogin()
+    {
+        showLoginForm = true;
+        loginErrorMessage = string.Empty;
+        registerErrorMessage = string.Empty;
+        registerSuccessMessage = string.Empty;
+    }
+    
+    private async Task HandleLogin()
+    {
+        if (string.IsNullOrWhiteSpace(loginUsername) || string.IsNullOrWhiteSpace(loginPassword))
+        {
+            loginErrorMessage = "Please enter both username and password.";
+            return;
+        }
+
+        isLoggingIn = true;
+        loginErrorMessage = string.Empty;
+
+        try
+        {
+            var result = UserService.Login(loginUsername, loginPassword);
+
+            if (result.Success && result.User != null)
+            {
+                // Successful login - set user state and navigate to dashboard
+                AppState.Login(result.User);
+                NavigationManager.NavigateTo("/dashboard");
+            }
+            else
+            {
+                loginErrorMessage = result.Message;
+            }
+        }
+        catch (Exception)
+        {
+            loginErrorMessage = "An error occurred during login. Please try again.";
+        }
+        finally
+        {
+            isLoggingIn = false;
+        }
+    }
+    
+    private async Task HandleRegister()
+    {
+        if (string.IsNullOrWhiteSpace(registerUsername) || string.IsNullOrWhiteSpace(registerPassword) || string.IsNullOrWhiteSpace(confirmPassword))
+        {
+            registerErrorMessage = "Please fill in all fields.";
+            return;
+        }
+
+        if (registerPassword.Length < 6)
+        {
+            registerErrorMessage = "Password must be at least 6 characters long.";
+            return;
+        }
+
+        if (registerPassword != confirmPassword)
+        {
+            registerErrorMessage = "Passwords do not match.";
+            return;
+        }
+
+        isRegistering = true;
+        registerErrorMessage = string.Empty;
+        registerSuccessMessage = string.Empty;
+
+        try
+        {
+            var result = UserService.Register(registerUsername, registerPassword);
+
+            if (result.Success)
+            {
+                registerSuccessMessage = "Account created successfully! You can now login.";
+                registerUsername = string.Empty;
+                registerPassword = string.Empty;
+                confirmPassword = string.Empty;
+            }
+            else
+            {
+                registerErrorMessage = result.Message;
+            }
+        }
+        catch (Exception)
+        {
+            registerErrorMessage = "An error occurred during registration. Please try again.";
+        }
+        finally
+        {
+            isRegistering = false;
+        }
+    }
+}

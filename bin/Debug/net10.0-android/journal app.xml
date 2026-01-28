@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>journal app</name>
+    </assembly>
+    <members>
+        <member name="T:journal_app.Services.SQLiteHelper">
+            <summary>
+            Utility class to handle SQLite data type conversions safely
+            </summary>
+        </member>
+        <member name="T:journal_app.Resource">
+            <summary>
+            Android Resource Designer class.
+            Exposes the Android Resource designer assembly into the project Namespace.
+            </summary>
+        </member>
+    </members>
+</doc>

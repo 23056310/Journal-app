@@ -1,0 +1,190 @@
+@page "/login"
+@using journal_app.Models
+@inject NavigationManager NavigationManager
+@inject UserService UserService
+
+<div class="login-page">
+    <div class="login-container">
+        <div class="login-form">
+            <h2>Login to Your Journal</h2>
+            
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" 
+                       id="username" 
+                       class="form-control" 
+                       @bind="username" 
+                       placeholder="Enter your username" />
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" 
+                       id="password" 
+                       class="form-control" 
+                       @bind="password" 
+                       placeholder="Enter your password" />
+            </div>
+            
+            <button type="button" 
+                    class="btn btn-primary btn-block" 
+                    @onclick="HandleLogin" 
+                    disabled="@isLoggingIn">
+                @if (isLoggingIn)
+                {
+                    <span>Logging in...</span>
+                }
+                else
+                {
+                    <span>Login</span>
+                }
+            </button>
+            
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger mt-3">
+                    @errorMessage
+                </div>
+            }
+            
+            <div class="login-footer">
+                <p>Don't have an account? <a href="/register">Register here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .login-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+    }
+    
+    .login-container {
+        width: 100%;
+        max-width: 400px;
+    }
+    
+    .login-form {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    
+    .login-form h2 {
+        text-align: center;
+        margin-bottom: 1.5rem;
+        color: #333;
+    }
+    
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #555;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+    }
+    
+    .btn-block {
+        width: 100%;
+    }
+    
+    .alert {
+        padding: 0.75rem;
+        border-radius: 5px;
+        margin-top: 1rem;
+    }
+    
+    .alert-danger {
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+    }
+    
+    .login-footer {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #eee;
+    }
+    
+    .login-footer a {
+        color: #667eea;
+        text-decoration: none;
+    }
+    
+    .login-footer a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+@code {
+    private string username = string.Empty;
+    private string password = string.Empty;
+    private string errorMessage = string.Empty;
+    private bool isLoggingIn = false;
+
+    private async Task HandleLogin()
+    {
+        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+        {
+            errorMessage = "Please enter both username and password.";
+            return;
+        }
+
+        isLoggingIn = true;
+        errorMessage = string.Empty;
+
+        try
+        {
+            var result = UserService.Login(username, password);
+
+            if (result.Success && result.User != null)
+            {
+                // Successful login - set user state and navigate to analytics dashboard
+                AppState.Login(result.User);
+                
+                // Update the journal service to use the logged in user
+                // In a real app, you'd use a service locator or dependency injection
+                NavigationManager.NavigateTo("/analytics");
+            }
+            else
+            {
+                errorMessage = result.Message;
+                // Redirect to homepage if login fails
+                NavigationManager.NavigateTo("/");
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "An error occurred during login. Please try again.";
+        }
+        finally
+        {
+            isLoggingIn = false;
+        }
+    }
+}

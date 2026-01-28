@@ -1,0 +1,240 @@
+@page "/register"
+@using journal_app.Models
+@inject NavigationManager NavigationManager
+@inject UserService UserService
+
+<div class="register-page">
+    <div class="register-container">
+        <div class="register-form">
+            <h2>Create Account</h2>
+            
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" 
+                       id="username" 
+                       class="form-control" 
+                       @bind="username" 
+                       placeholder="Choose a username" />
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" 
+                       id="password" 
+                       class="form-control" 
+                       @bind="password" 
+                       placeholder="Create a password (min 6 characters)" />
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" 
+                       id="confirmPassword" 
+                       class="form-control" 
+                       @bind="confirmPassword" 
+                       placeholder="Confirm your password" />
+            </div>
+            
+            <button type="button" 
+                    class="btn btn-primary btn-block" 
+                    @onclick="HandleRegister" 
+                    disabled="@isRegistering">
+                @if (isRegistering)
+                {
+                    <span>Creating Account...</span>
+                }
+                else
+                {
+                    <span>Register</span>
+                }
+            </button>
+            
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger mt-3">
+                    @errorMessage
+                </div>
+            }
+            
+            @if (!string.IsNullOrEmpty(successMessage))
+            {
+                <div class="alert alert-success mt-3">
+                    @successMessage
+                </div>
+            }
+            
+            <div class="register-footer">
+                <p>Already have an account? <a href="/login">Login here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .register-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+    }
+    
+    .register-container {
+        width: 100%;
+        max-width: 400px;
+    }
+    
+    .register-form {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    
+    .register-form h2 {
+        text-align: center;
+        margin-bottom: 1.5rem;
+        color: #333;
+    }
+    
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #555;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+    }
+    
+    .btn-block {
+        width: 100%;
+    }
+    
+    .alert {
+        padding: 0.75rem;
+        border-radius: 5px;
+        margin-top: 1rem;
+    }
+    
+    .alert-danger {
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+    }
+    
+    .alert-success {
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+    }
+    
+    .register-footer {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #eee;
+    }
+    
+    .register-footer a {
+        color: #667eea;
+        text-decoration: none;
+    }
+    
+    .register-footer a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+@code {
+    private string username = string.Empty;
+    private string password = string.Empty;
+    private string confirmPassword = string.Empty;
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+    private bool isRegistering = false;
+
+    private async Task HandleRegister()
+    {
+        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password) || string.IsNullOrWhiteSpace(confirmPassword))
+        {
+            errorMessage = "Please fill in all fields.";
+            return;
+        }
+
+        if (password.Length < 6)
+        {
+            errorMessage = "Password must be at least 6 characters long.";
+            return;
+        }
+
+        if (password != confirmPassword)
+        {
+            errorMessage = "Passwords do not match.";
+            return;
+        }
+
+        isRegistering = true;
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+
+        try
+        {
+            var result = UserService.Register(username, password);
+
+            if (result.Success)
+            {
+                successMessage = "Account created successfully! Logging you in...";
+                
+                // Automatically log in the user after registration
+                var loginResult = UserService.Login(username, password);
+                if (loginResult.Success && loginResult.User != null)
+                {
+                    AppState.Login(loginResult.User);
+                    NavigationManager.NavigateTo("/analytics");
+                }
+                else
+                {
+                    errorMessage = "Registration successful, but login failed. Please try logging in manually.";
+                    // Redirect to homepage if auto-login fails
+                    NavigationManager.NavigateTo("/");
+                }
+                
+                username = string.Empty;
+                password = string.Empty;
+                confirmPassword = string.Empty;
+            }
+            else
+            {
+                errorMessage = result.Message;
+                // Redirect to homepage if registration fails
+                NavigationManager.NavigateTo("/");
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "An error occurred during registration. Please try again.";
+        }
+        finally
+        {
+            isRegistering = false;
+        }
+    }
+}

@@ -1,0 +1,73 @@
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\EmbeddedAttribute.cs
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\ValidatableTypeAttribute.cs
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\journal app.csproj.AssemblyReference.cache
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\partialappmanifest\_PartialAppManifests.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\unpack\Microsoft.Maui.Essentials\BundleResource\xml\microsoft_maui_essentials_fileprovider_file_paths.xml
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\rpswa.dswa.cache.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\rjimswa.dswa.cache.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\rjsmrazor.dswa.cache.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\rjsmcshtml.dswa.cache.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\scopedcss\Components\Layout\MainLayout.razor.rz.scp.css
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\scopedcss\Components\Layout\NavMenu.razor.rz.scp.css
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\scopedcss\bundle\journal app.styles.css
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\scopedcss\projectbundle\journal app.bundle.scp.css
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\staticwebassets.build.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\staticwebassets.build.json.cache
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\staticwebassets.development.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\staticwebassets.build.endpoints.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\swae.build.ex.cache
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\staticwebassets\msbuild.journal app.Microsoft.AspNetCore.StaticWebAssets.props
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\staticwebassets\msbuild.journal app.Microsoft.AspNetCore.StaticWebAssetEndpoints.props
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\staticwebassets\msbuild.build.journal app.props
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\staticwebassets\msbuild.buildMultiTargeting.journal app.props
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\staticwebassets\msbuild.buildTransitive.journal app.props
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\staticwebassets.pack.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\staticwebassets.publish.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\staticwebassets.publish.endpoints.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\swae.publish.ex.cache
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\mauiimage.inputs
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\mauifont.inputs
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\mauisplash.inputs
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\sp\MauiInfo.plist
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\sp\MauiSplash.storyboard
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\sp\splash_58C11A0A2CDF3C43117FC29EECA319E6FBFEFE150B9123BB20E86A467F499449.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\sp\splash_58C11A0A2CDF3C43117FC29EECA319E6FBFEFE150B9123BB20E86A467F499449@2x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\sp\splash_58C11A0A2CDF3C43117FC29EECA319E6FBFEFE150B9123BB20E86A467F499449@3x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\mauisplash.stamp
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\dotnet_bot@3x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\dotnet_bot@2x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\dotnet_bot.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\Assets.xcassets\appicon.appiconset\appiconItunesArtwork.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\Assets.xcassets\appicon.appiconset\appicon83.5x83.5@2x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\Assets.xcassets\appicon.appiconset\appicon76x76@2x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\Assets.xcassets\appicon.appiconset\appicon60x60@3x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\Assets.xcassets\appicon.appiconset\appicon60x60@2x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\Assets.xcassets\appicon.appiconset\appicon40x40@3x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\Assets.xcassets\appicon.appiconset\appicon40x40@2x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\Assets.xcassets\appicon.appiconset\appicon29x29@3x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\Assets.xcassets\appicon.appiconset\appicon29x29@2x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\Assets.xcassets\appicon.appiconset\appicon20x20@3x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\Assets.xcassets\appicon.appiconset\appicon20x20@2x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\r\Assets.xcassets\appicon.appiconset\Contents.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\mauiimage.stamp
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\mauiimage.outputs
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\f\MauiInfo.plist
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\mauifont.stamp
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\resizetizer\f\OpenSans-Regular.ttf
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\actool\_PartialAppManifest.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\actool\_BundleResourceWithLogicalName.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\actool\_ProcessedImageAssetsPath.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\ibtool\_BundleResourceWithLogicalName.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\ibtool\_ProcessedInterfaceDefinitionsPath.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\copySceneKitAssets\_ProcessedSceneKitAssetsPath.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\collada\_ProcessedColladaAssetsPath.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\atlas\_ProcessedTextureAtlasesPath.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\coremlc\_PartialAppManifest.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\coremlc\_BundleResourceWithLogicalName.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\_ProcessedBundleResourcesPath.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\_ProcessedContentPath.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\journal app.GeneratedMSBuildEditorConfig.editorconfig
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\journal app.AssemblyInfoInputs.cache
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\journal app.AssemblyInfo.cs
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\journal app.csproj.CoreCompileInputs.cache
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-ios\iossimulator-x64\journal app.MvcApplicationPartsAssemblyInfo.cache

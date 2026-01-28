@@ -1,0 +1,300 @@
+﻿@inherits LayoutComponentBase
+@inject NavigationManager NavigationManager
+@inject UserService UserService
+@inject AppLockService AppLockService
+@inject IJSRuntime JSRuntime
+@using journal_app.Models
+@using Microsoft.JSInterop
+@implements IDisposable
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    @if (AppLockService.IsLocked)
+    {
+        <div class="pin-lock-overlay">
+            <div class="pin-lock-container">
+                <h3>App Locked</h3>
+                <p>Please enter your PIN to unlock</p>
+                
+                <div class="pin-input-container">
+                    <input type="password" 
+                           class="pin-input" 
+                           maxlength="1" 
+                           @ref="inputRefs[0]" 
+                           @bind="pinDigits[0]" 
+                           @oninput="() => MoveToNext(0, 1)" 
+                           @onkeydown="e => HandleBackspace(0, e)" 
+                           @onfocus="() => RecordActivity()" />
+                    <input type="password" 
+                           class="pin-input" 
+                           maxlength="1" 
+                           @ref="inputRefs[1]" 
+                           @bind="pinDigits[1]" 
+                           @oninput="() => MoveToNext(1, 2)" 
+                           @onkeydown="e => HandleBackspace(1, e)" 
+                           @onfocus="() => RecordActivity()" />
+                    <input type="password" 
+                           class="pin-input" 
+                           maxlength="1" 
+                           @ref="inputRefs[2]" 
+                           @bind="pinDigits[2]" 
+                           @oninput="() => MoveToNext(2, 3)" 
+                           @onkeydown="e => HandleBackspace(2, e)" 
+                           @onfocus="() => RecordActivity()" />
+                    <input type="password" 
+                           class="pin-input" 
+                           maxlength="1" 
+                           @ref="inputRefs[3]" 
+                           @bind="pinDigits[3]" 
+                           @onkeydown="e => HandleBackspace(3, e)" 
+                           @onfocus="() => RecordActivity()" />
+                </div>
+                
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger mt-3">
+                        @errorMessage
+                    </div>
+                }
+                
+                <button type="button" 
+                        class="btn btn-primary" 
+                        @onclick="VerifyPin" 
+                        disabled="@isVerifying">
+                    @if (isVerifying)
+                    {
+                        <span>Verifying...</span>
+                    }
+                    else
+                    {
+                        <span>Unlock</span>
+                    }
+                </button>
+            </div>
+        </div>
+    }
+
+    <main>
+        <div class="top-row px-4">
+            @if (AppState.IsUserLoggedIn)
+            {
+                <span class="user-info">Welcome, @(AppState.CurrentUser?.Username ?? "User")!</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="Logout">Logout</button>
+            }
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+<style>
+    .user-info {
+        color: #666;
+        font-size: 0.9rem;
+        margin-right: 1rem;
+    }
+    
+    .btn {
+        text-decoration: none;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .pin-lock-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+    }
+    
+    .pin-lock-container {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        text-align: center;
+        width: 90%;
+        max-width: 400px;
+    }
+    
+    .pin-input-container {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin: 1.5rem 0;
+    }
+    
+    .pin-input {
+        width: 60px;
+        height: 60px;
+        text-align: center;
+        font-size: 1.5rem;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        transition: border-color 0.3s;
+    }
+    
+    .pin-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+    
+    .alert {
+        padding: 0.75rem;
+        border-radius: 5px;
+        margin-top: 1rem;
+    }
+    
+    .alert-danger {
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+    }
+    
+    .btn {
+        margin-top: 1rem;
+    }
+</style>
+
+@code {
+    private ElementReference[] inputRefs = new ElementReference[4];
+    private string[] pinDigits = new string[4] { "", "", "", "" };
+    private string errorMessage = string.Empty;
+    private bool isVerifying = false;
+    
+    protected override async Task OnInitializedAsync()
+    {
+        // Check if user is logged in
+        CheckAuthStatus();
+        
+        // Subscribe to lock state changes
+        AppLockService.OnLockStateChanged += StateHasChanged;
+        
+        // Subscribe to authentication state changes
+        AppState.OnUserStateChanged += StateHasChanged;
+        
+        // Initialize activity tracking
+        await JSRuntime.InvokeVoidAsync("initializeActivityTracking", DotNetObjectReference.Create(this));
+    }
+    
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && AppLockService.IsLocked)
+        {
+            // Focus on the first input
+            await inputRefs[0].FocusAsync();
+        }
+    }
+    
+    [JSInvokable]
+    public void RecordActivity()
+    {
+        AppLockService.RecordActivity();
+    }
+    
+    private void CheckAuthStatus()
+    {
+        // Use the AppState to check authentication status
+        // Enable PIN lock if user has a PIN set
+        if (AppState.IsUserLoggedIn && AppState.CurrentUser?.PinHash != null)
+        {
+            AppLockService.PinEnabled = true;
+        }
+    }
+    
+    private async Task MoveToNext(int currentIndex, int nextIndex)
+    {
+        if (!string.IsNullOrEmpty(pinDigits[currentIndex]) && nextIndex < 4)
+        {
+            await inputRefs[nextIndex].FocusAsync();
+        }
+    }
+    
+    private async Task HandleBackspace(int currentIndex, KeyboardEventArgs e)
+    {
+        if (e.Key == "Backspace" && string.IsNullOrEmpty(pinDigits[currentIndex]) && currentIndex > 0)
+        {
+            // Move to previous input and clear it
+            await inputRefs[currentIndex - 1].FocusAsync();
+            pinDigits[currentIndex - 1] = "";
+        }
+    }
+    
+    private async Task VerifyPin()
+    {
+        var pin = string.Join("", pinDigits);
+        
+        if (pin.Length != 4)
+        {
+            errorMessage = "Please enter a 4-digit PIN.";
+            return;
+        }
+        
+        isVerifying = true;
+        errorMessage = string.Empty;
+        
+        try
+        {
+            var userId = AppState.CurrentUser?.Id ?? 0;
+            if (userId == 0)
+            {
+                errorMessage = "User not found.";
+                return;
+            }
+            
+            var result = UserService.VerifyUserPin(userId, pin);
+            
+            if (result.Success)
+            {
+                AppLockService.UnlockApp();
+            }
+            else
+            {
+                errorMessage = result.Message;
+                
+                // Clear the PIN inputs
+                for (int i = 0; i < 4; i++)
+                {
+                    pinDigits[i] = "";
+                }
+                
+                // Focus on the first input
+                await inputRefs[0].FocusAsync();
+            }
+        }
+        finally
+        {
+            isVerifying = false;
+        }
+    }
+    
+    private void Logout()
+    {
+        // Logout via AppState
+        AppState.Logout();
+        
+        // Disable PIN lock
+        AppLockService.PinEnabled = false;
+        
+        // Navigate to login page
+        NavigationManager.NavigateTo("/login");
+    }
+    
+    public void Dispose()
+    {
+        AppLockService.OnLockStateChanged -= StateHasChanged;
+        AppState.OnUserStateChanged -= StateHasChanged;
+    }
+}

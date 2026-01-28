@@ -1,0 +1,43 @@
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\rpswa.dswa.cache.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\rjimswa.dswa.cache.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\rjsmrazor.dswa.cache.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\rjsmcshtml.dswa.cache.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\scopedcss\Components\Layout\MainLayout.razor.rz.scp.css
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\scopedcss\Components\Layout\NavMenu.razor.rz.scp.css
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\scopedcss\bundle\journal app.styles.css
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\scopedcss\projectbundle\journal app.bundle.scp.css
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\staticwebassets.build.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\staticwebassets.build.json.cache
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\staticwebassets.development.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\staticwebassets.build.endpoints.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\swae.build.ex.cache
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\staticwebassets\msbuild.journal app.Microsoft.AspNetCore.StaticWebAssets.props
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\staticwebassets\msbuild.journal app.Microsoft.AspNetCore.StaticWebAssetEndpoints.props
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\staticwebassets\msbuild.build.journal app.props
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\staticwebassets\msbuild.buildMultiTargeting.journal app.props
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\staticwebassets\msbuild.buildTransitive.journal app.props
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\staticwebassets.pack.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\staticwebassets.publish.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\staticwebassets.publish.endpoints.json
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\swae.publish.ex.cache
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\mauisplash.stamp
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\resizetizer\r\dotnet_bot@3x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\resizetizer\r\dotnet_bot@2x.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\resizetizer\r\dotnet_bot.png
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\mauiimage.stamp
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\mauiimage.outputs
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\resizetizer\f\MauiInfo.plist
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\mauifont.stamp
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\resizetizer\f\OpenSans-Regular.ttf
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\actool\_PartialAppManifest.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\actool\_BundleResourceWithLogicalName.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\coremlc\_PartialAppManifest.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\coremlc\_BundleResourceWithLogicalName.items
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\EmbeddedAttribute.cs
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\ValidatableTypeAttribute.cs
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\journal app.csproj.AssemblyReference.cache
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\journal app.GeneratedMSBuildEditorConfig.editorconfig
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\journal app.AssemblyInfoInputs.cache
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\journal app.AssemblyInfo.cs
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\journal app.csproj.CoreCompileInputs.cache
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\maccatalyst-x64\journal app.MvcApplicationPartsAssemblyInfo.cache

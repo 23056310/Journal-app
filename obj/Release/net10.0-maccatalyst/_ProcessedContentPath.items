@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Content Include="Resources\Raw\AboutAssets.txt" />
+    <Content Include="C:\Users\User\.nuget\packages\microsoft.aspnetcore.components.webview\10.0.0\staticwebassets\blazor.modules.json" />
+    <Content Include="C:\Users\User\.nuget\packages\microsoft.aspnetcore.components.webview\10.0.0\staticwebassets\blazor.webview.js" />
+    <Content Include="c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\scopedcss\bundle\journal app.styles.css" />
+    <Content Include="c:\Users\User\source\repos\journal app\obj\Release\net10.0-maccatalyst\scopedcss\projectbundle\journal app.bundle.scp.css" />
+    <Content Include="c:\Users\User\source\repos\journal app\wwwroot\app.css" />
+    <Content Include="c:\Users\User\source\repos\journal app\wwwroot\index.html" />
+    <Content Include="c:\Users\User\source\repos\journal app\wwwroot\journal-styles.css" />
+    <Content Include="c:\Users\User\source\repos\journal app\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css" />
+    <Content Include="c:\Users\User\source\repos\journal app\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css.map" />
+  </ItemGroup>
+</Project>

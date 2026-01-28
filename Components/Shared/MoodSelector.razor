@@ -1,0 +1,99 @@
+@using journal_app.Models
+
+<div class="mood-selector">
+    <h4 class="mood-selector-title">@Title</h4>
+    
+    <div class="mood-categories">
+        @foreach (MoodCategory category in Enum.GetValues(typeof(MoodCategory)))
+        {
+            <div class="mood-category @(category.ToString().ToLower())">
+                <h5>@category</h5>
+                <div class="mood-options">
+                    @foreach (var moodType in GetMoodsForCategory(category))
+                    {
+                        var isSelected = IsSelected(moodType);
+                        var isDisabled = IsDisabled(moodType);
+                        
+                        <button type="button" 
+                                class="mood-button @(isSelected ? "selected" : "") @(isDisabled ? "disabled" : "")"
+                                disabled="@isDisabled"
+                                @onclick="() => OnMoodClick(moodType)">
+                            <span class="mood-emoji">@Mood.GetMoodEmoji(moodType)</span>
+                            <span class="mood-label">@moodType</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = "Select Mood";
+    
+    [Parameter]
+    public MoodType? SelectedMood { get; set; }
+    
+    [Parameter]
+    public List<MoodType> SelectedMoods { get; set; } = new();
+    
+    [Parameter]
+    public EventCallback<MoodType> OnMoodSelected { get; set; }
+    
+    [Parameter]
+    public EventCallback<List<MoodType>> OnMoodsChanged { get; set; }
+    
+    [Parameter]
+    public bool AllowMultiple { get; set; } = false;
+    
+    [Parameter]
+    public int MaxSelection { get; set; } = 2;
+
+    private List<MoodType> GetMoodsForCategory(MoodCategory category)
+    {
+        return Enum.GetValues(typeof(MoodType))
+            .Cast<MoodType>()
+            .Where(m => Mood.GetMoodCategory(m) == category)
+            .ToList();
+    }
+
+    private bool IsSelected(MoodType moodType)
+    {
+        if (AllowMultiple)
+        {
+            return SelectedMoods.Contains(moodType);
+        }
+        return SelectedMood == moodType;
+    }
+
+    private bool IsDisabled(MoodType moodType)
+    {
+        if (AllowMultiple && !SelectedMoods.Contains(moodType))
+        {
+            return SelectedMoods.Count >= MaxSelection;
+        }
+        return false;
+    }
+
+    private async Task OnMoodClick(MoodType moodType)
+    {
+        if (AllowMultiple)
+        {
+            if (SelectedMoods.Contains(moodType))
+            {
+                SelectedMoods.Remove(moodType);
+            }
+            else if (SelectedMoods.Count < MaxSelection)
+            {
+                SelectedMoods.Add(moodType);
+            }
+            await OnMoodsChanged.InvokeAsync(SelectedMoods);
+        }
+        else
+        {
+            SelectedMood = moodType;
+            await OnMoodSelected.InvokeAsync(moodType);
+        }
+    }
+}

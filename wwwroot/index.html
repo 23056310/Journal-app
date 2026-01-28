@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>My Journal - Personal Journaling App</title>
+    <base href="/" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="journal-styles.css" />
+    <link rel="stylesheet" href="journal app.styles.css" />
+    <link rel="icon" href="data:,">
+</head>
+
+<body>
+
+    <div class="status-bar-safe-area"></div>
+
+    <div id="app">Loading...</div>
+
+    <div id="blazor-error-ui" data-nosnippet>
+        An unhandled error has occurred.
+        <a href="." class="reload">Reload</a>
+        <span class="dismiss">🗙</span>
+    </div>
+
+    <script src="_framework/blazor.webview.js" autostart="false"></script>
+    
+    <script>
+        // Apply theme immediately on page load to prevent flash
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            if (savedTheme === 'auto') {
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            }
+        })();
+        
+        // Theme Management
+        window.setTheme = (theme) => {
+            const htmlElement = document.documentElement;
+            
+            if (theme === 'auto') {
+                // Remove theme attribute to use system preference
+                htmlElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'auto');
+            } else {
+                // Set specific theme
+                htmlElement.setAttribute('data-theme', theme);
+                localStorage.setItem('theme', theme);
+            }
+        };
+        
+        window.getTheme = () => {
+            return localStorage.getItem('theme') || 'light';
+        };
+        
+        // Apply saved theme on page load
+        window.applySavedTheme = () => {
+            const savedTheme = window.getTheme();
+            if (savedTheme === 'auto') {
+                // Check system preference
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            }
+        };
+        
+        // Listen for system theme changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+            const savedTheme = window.getTheme();
+            if (savedTheme === 'auto') {
+                document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            }
+        });
+        
+        window.downloadFile = (filename, contentType, content) => {
+            // Convert base64 string to binary data
+            const binaryData = atob(content);
+            const bytes = new Uint8Array(binaryData.length);
+            
+            for (let i = 0; i < binaryData.length; i++) {
+                bytes[i] = binaryData.charCodeAt(i);
+            }
+            
+            const blob = new Blob([bytes], { type: contentType });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            
+            // Clean up
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 100);
+        };
+        
+        let blazorDotNetRef = null;
+        
+        window.initializeActivityTracking = (dotNetRef) => {
+            blazorDotNetRef = dotNetRef;
+            
+            // Track various user activities
+            ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click', 'focus', 'blur', 'visibilitychange'].forEach(event => {
+                document.addEventListener(event, recordActivity, true);
+            });
+            
+            recordActivity();
+        };
+        
+        let inactivityTimer;
+        
+        function recordActivity() {
+            if (blazorDotNetRef) {
+                // Call the Blazor method to record activity
+                blazorDotNetRef.invokeMethodAsync('OnUserActivity');
+            }
+            
+            // Clear the existing timer
+            clearTimeout(inactivityTimer);
+            
+            // Set a new timer to check for inactivity (5 minutes)
+            inactivityTimer = setTimeout(() => {
+                // Lock the app after inactivity period
+                if (blazorDotNetRef) {
+                    blazorDotNetRef.invokeMethodAsync('OnUserActivity'); // This will trigger lock check
+                }
+            }, 300000); // 5 minutes in milliseconds
+        }
+        
+        // Also track visibility changes
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                recordActivity();
+            }
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,99 @@
+@using journal_app.Models
+
+<div class="category-selector">
+    <label class="form-label">@Label</label>
+    <select class="form-select" @bind="SelectedCategoryId">
+        <option value="0">Select a category...</option>
+        @foreach (var category in Categories)
+        {
+            <option value="@category.Id">@category.Name</option>
+        }
+    </select>
+    
+    @if (AllowCreate)
+    {
+        <button type="button" class="btn-link create-category-btn" @onclick="ShowCreateDialog">
+            + Create New Category
+        </button>
+    }
+</div>
+
+@if (showCreateDialog)
+{
+    <div class="modal-overlay" @onclick="HideCreateDialog">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <h3>Create New Category</h3>
+            <div class="form-group">
+                <label>Category Name</label>
+                <input type="text" class="form-control" @bind="newCategoryName" />
+            </div>
+            <div class="form-group">
+                <label>Description (Optional)</label>
+                <input type="text" class="form-control" @bind="newCategoryDescription" />
+            </div>
+            <div class="form-group">
+                <label>Color</label>
+                <input type="color" class="form-control" @bind="newCategoryColor" />
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" @onclick="HideCreateDialog">Cancel</button>
+                <button type="button" class="btn btn-primary" @onclick="CreateCategory">Create</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string Label { get; set; } = "Category";
+    
+    [Parameter]
+    public int? SelectedCategoryId { get; set; }
+    
+    [Parameter]
+    public EventCallback<int?> SelectedCategoryIdChanged { get; set; }
+    
+    [Parameter]
+    public List<Category> Categories { get; set; } = new();
+    
+    [Parameter]
+    public bool AllowCreate { get; set; } = true;
+    
+    [Parameter]
+    public EventCallback<Category> OnCategoryCreated { get; set; }
+
+    private bool showCreateDialog = false;
+    private string newCategoryName = string.Empty;
+    private string newCategoryDescription = string.Empty;
+    private string newCategoryColor = "#6366f1";
+
+    private void ShowCreateDialog()
+    {
+        showCreateDialog = true;
+    }
+
+    private void HideCreateDialog()
+    {
+        showCreateDialog = false;
+        newCategoryName = string.Empty;
+        newCategoryDescription = string.Empty;
+        newCategoryColor = "#6366f1";
+    }
+
+    private async Task CreateCategory()
+    {
+        if (!string.IsNullOrWhiteSpace(newCategoryName))
+        {
+            var category = new Category
+            {
+                Id = Categories.Any() ? Categories.Max(c => c.Id) + 1 : 1,
+                Name = newCategoryName,
+                Description = newCategoryDescription,
+                Color = newCategoryColor
+            };
+            
+            await OnCategoryCreated.InvokeAsync(category);
+            HideCreateDialog();
+        }
+    }
+}

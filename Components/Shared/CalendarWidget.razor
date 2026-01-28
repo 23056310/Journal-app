@@ -1,0 +1,96 @@
+@using journal_app.Models
+
+<div class="calendar-view">
+    <div class="calendar-header">
+        <button type="button" class="btn-icon" @onclick="PreviousMonth">&lt;</button>
+        <h3>@currentDate.ToString("MMMM yyyy")</h3>
+        <button type="button" class="btn-icon" @onclick="NextMonth">&gt;</button>
+    </div>
+
+    <div class="calendar-grid">
+        <div class="calendar-day-header">Sun</div>
+        <div class="calendar-day-header">Mon</div>
+        <div class="calendar-day-header">Tue</div>
+        <div class="calendar-day-header">Wed</div>
+        <div class="calendar-day-header">Thu</div>
+        <div class="calendar-day-header">Fri</div>
+        <div class="calendar-day-header">Sat</div>
+
+        @foreach (var day in GetCalendarDays())
+        {
+            var hasEntry = EntriesMap.ContainsKey(day.Date);
+            var isToday = day.Date == DateTime.Today;
+            var isSelected = SelectedDate?.Date == day.Date;
+            var isCurrentMonth = day.Month == currentDate.Month;
+
+            <div class="calendar-day @(isCurrentMonth ? "" : "other-month") @(hasEntry ? "has-entry" : "") @(isToday ? "today" : "") @(isSelected ? "selected" : "")"
+                 @onclick="() => SelectDate(day)">
+                <span class="day-number">@day.Day</span>
+                @if (hasEntry)
+                {
+                    var entry = EntriesMap[day.Date];
+                    <span class="mood-indicator">@Mood.GetMoodEmoji(entry.PrimaryMood)</span>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="calendar-legend">
+        <div class="legend-item">
+            <span class="legend-icon has-entry"></span>
+            <span>Has Entry</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-icon today"></span>
+            <span>Today</span>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public DateTime? SelectedDate { get; set; }
+    
+    [Parameter]
+    public EventCallback<DateTime> OnDateSelected { get; set; }
+    
+    [Parameter]
+    public Dictionary<DateTime, JournalEntry> EntriesMap { get; set; } = new();
+
+    private DateTime currentDate = DateTime.Today;
+
+    private List<DateTime> GetCalendarDays()
+    {
+        var days = new List<DateTime>();
+        var firstDayOfMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
+        var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
+
+        // Add days from previous month to fill the first week
+        var startDayOfWeek = (int)firstDayOfMonth.DayOfWeek;
+        var startDate = firstDayOfMonth.AddDays(-startDayOfWeek);
+
+        // Generate 42 days (6 weeks) to ensure consistent calendar size
+        for (int i = 0; i < 42; i++)
+        {
+            days.Add(startDate.AddDays(i));
+        }
+
+        return days;
+    }
+
+    private async Task SelectDate(DateTime date)
+    {
+        SelectedDate = date;
+        await OnDateSelected.InvokeAsync(date);
+    }
+
+    private void PreviousMonth()
+    {
+        currentDate = currentDate.AddMonths(-1);
+    }
+
+    private void NextMonth()
+    {
+        currentDate = currentDate.AddMonths(1);
+    }
+}

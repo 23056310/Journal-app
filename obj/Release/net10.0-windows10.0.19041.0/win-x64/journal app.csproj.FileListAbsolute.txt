@@ -1,0 +1,2 @@
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-windows10.0.19041.0\win-x64\EmbeddedAttribute.cs
+c:\Users\User\source\repos\journal app\obj\Release\net10.0-windows10.0.19041.0\win-x64\ValidatableTypeAttribute.cs

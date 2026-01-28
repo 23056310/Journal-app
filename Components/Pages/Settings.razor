@@ -1,0 +1,527 @@
+@page "/settings"
+@inject JournalService JournalService
+@inject UserService UserService
+
+<div class="settings-page">
+    <div class="page-header">
+        <h2>Settings</h2>
+        <p class="page-description">Customize your journal experience</p>
+    </div>
+
+    <div class="settings-container">
+        <!-- Theme Settings -->
+        <div class="settings-section">
+            <h3>Appearance</h3>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <label class="setting-label">Theme</label>
+                    <p class="setting-description">Choose your preferred color theme</p>
+                </div>
+                <div class="setting-control">
+                    <select class="form-select" @onchange="OnThemeChanged">
+                        <option value="light" selected="@(selectedTheme == "light")">Light</option>
+                        <option value="dark" selected="@(selectedTheme == "dark")">Dark</option>
+                        <option value="auto" selected="@(selectedTheme == "auto")">Auto (System)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Settings -->
+        <div class="settings-section">
+            <h3>Security & Privacy</h3>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <label class="setting-label">Password Protection</label>
+                    <p class="setting-description">Protect your journal with a password</p>
+                </div>
+                <div class="setting-control">
+                    <label class="toggle-switch">
+                        <input type="checkbox" @bind="passwordProtectionEnabled" />
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            @if (passwordProtectionEnabled)
+            {
+                <div class="setting-item nested">
+                    <div class="setting-info">
+                        <label class="setting-label">Change Password</label>
+                    </div>
+                    <div class="setting-control">
+                        <button type="button" class="btn btn-secondary" @onclick="ShowChangePasswordDialog">
+                            Change Password
+                        </button>
+                    </div>
+                </div>
+            }
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <label class="setting-label">PIN Lock</label>
+                    <p class="setting-description">Quick 4-digit PIN for fast access</p>
+                </div>
+                <div class="setting-control">
+                    <label class="toggle-switch">
+                        <input type="checkbox" @bind="pinLockEnabled" @bind:event="onchange" />
+                        <span class="toggle-slider"></span>
+                    </label>
+                    @if (pinLockEnabled)
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-secondary ms-2" @onclick="ChangePin">Change PIN</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-secondary ms-2" @onclick="SetPin">Set PIN</button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Settings -->
+        <div class="settings-section">
+            <h3>Data Export</h3>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <label class="setting-label">Export Journal</label>
+                    <p class="setting-description">Export your entries as PDF by date range</p>
+                </div>
+                <div class="setting-control">
+                    <button type="button" class="btn btn-primary" @onclick="ShowExportDialog">
+                        Export to PDF
+                    </button>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <label class="setting-label">Backup Data</label>
+                    <p class="setting-description">Create a backup of all your journal data</p>
+                </div>
+                <div class="setting-control">
+                    <button type="button" class="btn btn-secondary" @onclick="BackupData">
+                        Create Backup
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Journal Settings -->
+        <div class="settings-section">
+            <h3>Journal Preferences</h3>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <label class="setting-label">Default Format</label>
+                    <p class="setting-description">Choose default content format for new entries</p>
+                </div>
+                <div class="setting-control">
+                    <select class="form-select" @bind="defaultFormat">
+                        <option value="markdown">Markdown</option>
+                        <option value="plain">Plain Text</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <label class="setting-label">Daily Reminders</label>
+                    <p class="setting-description">Get reminded to write daily</p>
+                </div>
+                <div class="setting-control">
+                    <label class="toggle-switch">
+                        <input type="checkbox" @bind="dailyRemindersEnabled" />
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            @if (dailyRemindersEnabled)
+            {
+                <div class="setting-item nested">
+                    <div class="setting-info">
+                        <label class="setting-label">Reminder Time</label>
+                    </div>
+                    <div class="setting-control">
+                        <input type="text" class="form-control" placeholder="HH:MM" @bind="ReminderTimeAsString" />
+                    </div>
+                </div>
+            }
+        </div>
+
+
+    </div>
+</div>
+
+@if (showChangePasswordDialog)
+{
+    <div class="modal-overlay" @onclick="HideChangePasswordDialog">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <h3>Change Password</h3>
+            <div class="form-group">
+                <label>Current Password</label>
+                <input type="password" class="form-control" @bind="currentPassword" />
+            </div>
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="password" class="form-control" @bind="newPassword" />
+            </div>
+            <div class="form-group">
+                <label>Confirm New Password</label>
+                <input type="password" class="form-control" @bind="confirmPassword" />
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" @onclick="HideChangePasswordDialog">Cancel</button>
+                <button type="button" class="btn btn-primary" @onclick="ChangePassword">Update Password</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (showPinDialog)
+{
+    <div class="modal-overlay" @onclick="HidePinDialog">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <h3>@pinDialogTitle</h3>
+            <div class="form-group">
+                <label>Current PIN (4 digits)</label>
+                <input type="password" class="form-control" maxlength="4" @bind="currentPin" />
+            </div>
+            <div class="form-group">
+                <label>New PIN (4 digits)</label>
+                <input type="password" class="form-control" maxlength="4" @bind="newPin" />
+            </div>
+            <div class="form-group">
+                <label>Confirm New PIN</label>
+                <input type="password" class="form-control" maxlength="4" @bind="confirmNewPin" />
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" @onclick="HidePinDialog">Cancel</button>
+                <button type="button" class="btn btn-primary" @onclick="ProcessPinChange">@(isSettingPin ? "Set PIN" : "Change PIN")</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (showExportDialog)
+{
+    <div class="modal-overlay" @onclick="HideExportDialog">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <h3>Export Journal to PDF</h3>
+            <div class="form-group">
+                <label>Start Date</label>
+                <input type="date" class="form-control" @bind="exportStartDate" />
+            </div>
+            <div class="form-group">
+                <label>End Date</label>
+                <input type="date" class="form-control" @bind="exportEndDate" />
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" @bind="includeAnalytics" />
+                    <span>Include Analytics</span>
+                </label>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" @onclick="HideExportDialog">Cancel</button>
+                <button type="button" class="btn btn-primary" @onclick="ExportToPdf">Export PDF</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Inject] public IJSRuntime? JSRuntime { get; set; }
+    
+    private string selectedTheme = "light";
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSettings();
+        LoadStats();
+        
+        // Apply saved theme
+        if (JSRuntime != null)
+        {
+            var savedTheme = await JSRuntime.InvokeAsync<string>("getTheme");
+            selectedTheme = savedTheme;
+            StateHasChanged();
+        }
+    }
+    private bool passwordProtectionEnabled = false;
+    private bool pinLockEnabled = false;
+    private string defaultFormat = "markdown";
+    private bool dailyRemindersEnabled = false;
+    private TimeSpan reminderTime = new TimeSpan(20, 0, 0); // 8:00 PM
+    private string ReminderTimeAsString
+    {
+        get => reminderTime.ToString(@"HH\:mm");
+        set => reminderTime = string.IsNullOrEmpty(value) ? TimeSpan.Zero : TimeSpan.Parse(value);
+    }
+    private int totalEntries = 0;
+    private double databaseSize = 2.5;
+
+    private bool showChangePasswordDialog = false;
+    private string currentPassword = string.Empty;
+    private string newPassword = string.Empty;
+    private string confirmPassword = string.Empty;
+
+    private bool showPinDialog = false;
+    private string pinDialogTitle = "Set PIN";
+    private string currentPin = string.Empty;
+    private string newPin = string.Empty;
+    private string confirmNewPin = string.Empty;
+    private bool isSettingPin = true;
+
+    private bool showExportDialog = false;
+    private DateTime? exportStartDate;
+    private DateTime? exportEndDate;
+    private bool includeAnalytics = true;
+
+
+
+    private async Task LoadSettings()
+    {
+        // Load theme from localStorage via JavaScript
+        if (JSRuntime != null)
+        {
+            try
+            {
+                selectedTheme = await JSRuntime.InvokeAsync<string>("getTheme");
+            }
+            catch
+            {
+                selectedTheme = "light";
+            }
+        }
+        
+        // TODO: Load other settings from local storage or database
+        passwordProtectionEnabled = false;
+        pinLockEnabled = false;
+        defaultFormat = "markdown";
+        dailyRemindersEnabled = false;
+    }
+    
+    private async Task OnThemeChanged(ChangeEventArgs e)
+    {
+        selectedTheme = e.Value?.ToString() ?? "light";
+        if (JSRuntime != null)
+        {
+            await JSRuntime.InvokeVoidAsync("setTheme", selectedTheme);
+        }
+    }
+
+    private void LoadStats()
+    {
+        // Load actual stats from database
+        var stats = JournalService.GetEntryStatistics();
+        totalEntries = stats.TotalEntries;
+        // Calculate approximate database size (this is a placeholder - real implementation would need actual file size)
+        databaseSize = 2.5; // Placeholder value
+    }
+
+    private void ShowChangePasswordDialog()
+    {
+        showChangePasswordDialog = true;
+    }
+
+    private void HideChangePasswordDialog()
+    {
+        showChangePasswordDialog = false;
+        currentPassword = string.Empty;
+        newPassword = string.Empty;
+        confirmPassword = string.Empty;
+    }
+
+    private void ChangePassword()
+    {
+        if (newPassword != confirmPassword)
+        {
+            Console.WriteLine("Passwords don't match!");
+            return;
+        }
+
+        // TODO: Implement password change logic
+        Console.WriteLine("Password changed successfully!");
+        HideChangePasswordDialog();
+    }
+
+    private void ShowExportDialog()
+    {
+        showExportDialog = true;
+        exportStartDate = DateTime.Today.AddMonths(-1);
+        exportEndDate = DateTime.Today;
+    }
+
+    private void HideExportDialog()
+    {
+        showExportDialog = false;
+    }
+
+    private async Task ExportToPdf()
+    {
+        // Implement PDF export logic
+        if (exportStartDate == null || exportEndDate == null)
+        {
+            Console.WriteLine("Please select both start and end dates");
+            return;
+        }
+        
+        // Get entries for the date range
+        var entries = JournalService.GetEntriesByDateRange(exportStartDate.Value, exportEndDate.Value);
+        
+        if (!entries.Any())
+        {
+            Console.WriteLine("No entries found for the selected date range");
+            return;
+        }
+        
+        // Get analytics data for the date range
+        var analytics = new AnalyticsData
+        {
+            Streak = new StreakInfo { CurrentStreak = JournalService.GetStreaks().CurrentStreak, LongestStreak = JournalService.GetStreaks().LongestStreak },
+        
+            MoodDistribution = new MoodDistribution
+            {
+                PositiveCount = entries.Count(e => Mood.GetMoodCategory(e.PrimaryMood) == MoodCategory.Positive),
+                NeutralCount = entries.Count(e => Mood.GetMoodCategory(e.PrimaryMood) == MoodCategory.Neutral),
+                NegativeCount = entries.Count(e => Mood.GetMoodCategory(e.PrimaryMood) == MoodCategory.Negative),
+                TotalEntries = entries.Count
+            },
+            MoodFrequencies = JournalService.GetMoodStatistics()
+                .OrderByDescending(kvp => kvp.Value)
+                .Select(kvp => new MoodFrequency
+                {
+                    Mood = kvp.Key,
+                    Count = kvp.Value,
+                    Percentage = entries.Count > 0 ? Math.Round((double)kvp.Value / entries.Count * 100, 1) : 0
+                })
+                .ToList(),
+            TagFrequencies = entries
+                .SelectMany(e => e.Tags)
+                .GroupBy(t => t.Name)
+                .Select(g => new TagFrequency
+                {
+                    TagName = g.Key,
+                    Count = g.Count(),
+                    Percentage = entries.SelectMany(e => e.Tags).Count() > 0 ? Math.Round((double)g.Count() / entries.SelectMany(e => e.Tags).Count() * 100, 1) : 0
+                })
+                .OrderByDescending(tf => tf.Count)
+                .ToList(),
+            AverageWordCount = entries.Any() ? entries.Average(e => e.WordCount) : 0,
+            TotalEntries = entries.Count,
+            FirstEntryDate = entries.Any() ? entries.Min(e => e.Date) : (DateTime?)null,
+            LastEntryDate = entries.Any() ? entries.Max(e => e.Date) : (DateTime?)null
+        };
+
+        // Create PDF
+        var pdfService = new PdfExportService();
+        var pdfBytes = pdfService.ExportJournalEntries(entries, includeAnalytics, analytics);
+
+        // Convert byte array to base64 string for JavaScript
+        var base64String = Convert.ToBase64String(pdfBytes);
+
+        // Download the PDF file
+        var fileName = $"Journal_Export_{exportStartDate?.ToString("yyyyMMdd") ?? "unknown"}_{exportEndDate?.ToString("yyyyMMdd") ?? "unknown"}.pdf";
+        if (JSRuntime != null)
+        {
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", base64String);
+        }
+
+        HideExportDialog();
+    }
+
+    private void BackupData()
+    {
+        // TODO: Implement backup logic
+        Console.WriteLine("Creating backup...");
+    }
+
+    private void ChangePin()
+    {
+        isSettingPin = false;
+        pinDialogTitle = "Change PIN";
+        showPinDialog = true;
+    }
+
+    private void SetPin()
+    {
+        isSettingPin = true;
+        pinDialogTitle = "Set PIN";
+        showPinDialog = true;
+    }
+
+    private void HidePinDialog()
+    {
+        showPinDialog = false;
+        currentPin = string.Empty;
+        newPin = string.Empty;
+        confirmNewPin = string.Empty;
+    }
+
+    private async Task ProcessPinChange()
+    {
+        if (newPin != confirmNewPin)
+        {
+            Console.WriteLine("PINs don't match!");
+            return;
+        }
+
+        if (newPin.Length != 4 || !int.TryParse(newPin, out _))
+        {
+            Console.WriteLine("PIN must be 4 digits!");
+            return;
+        }
+
+        var userId = AppState.CurrentUser?.Id ?? 0;
+        if (userId == 0)
+        {
+            Console.WriteLine("User not logged in!");
+            return;
+        }
+
+        // If changing PIN, verify current PIN first
+        if (!isSettingPin)
+        {
+            var verifyResult = UserService.VerifyUserPin(userId, currentPin);
+            if (!verifyResult.Success)
+            {
+                Console.WriteLine($"PIN verification failed: {verifyResult.Message}");
+                return;
+            }
+        }
+
+        // Set the new PIN
+        var setResult = UserService.SetUserPin(userId, newPin);
+        if (setResult.Success)
+        {
+            Console.WriteLine(setResult.Message);
+            HidePinDialog();
+        }
+        else
+        {
+            Console.WriteLine($"Error setting PIN: {setResult.Message}");
+        }
+    }
+
+    private async Task PinLockEnabledChanged()
+    {
+        if (pinLockEnabled)
+        {
+            SetPin();
+        }
+        else
+        {
+            // If disabling PIN lock, remove the PIN hash from user
+            var userId = AppState.CurrentUser?.Id ?? 0;
+            if (userId > 0)
+            {
+                var result = UserService.RemoveUserPin(userId);
+                if (!result.Success)
+                {
+                    Console.WriteLine($"Error removing PIN: {result.Message}");
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,319 @@
+@page "/analytics"
+@using journal_app.Models
+@inject NavigationManager NavigationManager
+@inject JournalService JournalService
+@inject UserService UserService
+
+<div class="analytics-page">
+    <div class="page-header">
+        <h2>Analytics Dashboard</h2>
+        <p class="page-description">Insights into your journaling journey</p>
+    </div>
+
+    <div class="date-range-filter">
+        <label>Filter by Date Range:</label>
+        <div class="date-inputs">
+            <input type="date" class="form-control" @bind="filterStartDate" @bind:event="oninput" />
+            <span>to</span>
+            <input type="date" class="form-control" @bind="filterEndDate" @bind:event="oninput" />
+            <button type="button" class="btn btn-secondary" @onclick="ClearDateFilter">Clear</button>
+            <button type="button" class="btn btn-primary" @onclick="LoadAnalytics">Apply</button>
+        </div>
+    </div>
+
+    <div class="analytics-grid">
+        <!-- Streak Information -->
+        <div class="analytics-card streak-card">
+            <h3>Streaks</h3>
+            <div class="streak-stats">
+                <div class="stat-item highlight">
+                    <span class="stat-icon">Current</span>
+                    <div class="stat-content">
+                        <span class="stat-value">@analytics.Streak.CurrentStreak</span>
+                        <span class="stat-label">Current Streak</span>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">Longest</span>
+                    <div class="stat-content">
+                        <span class="stat-value">@analytics.Streak.LongestStreak</span>
+                        <span class="stat-label">Longest Streak</span>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">Total</span>
+                    <div class="stat-content">
+                        <span class="stat-value">@analytics.TotalEntries</span>
+                        <span class="stat-label">Total Entries</span>
+                    </div>
+                </div>
+            </div>
+            @if (analytics.Streak.MissedDays.Any())
+            {
+                <div class="missed-days">
+                    <h5>Recent Missed Days: @analytics.Streak.MissedDays.Count</h5>
+                </div>
+            }
+        </div>
+
+        <!-- Mood Distribution -->
+        <div class="analytics-card mood-distribution-card">
+            <h3>Mood Distribution</h3>
+            <div class="mood-chart">
+                <div class="chart-bars">
+                    <div class="chart-bar positive">
+                        <div class="bar-fill" style="height: @analytics.MoodDistribution.PositivePercentage%">
+                            <span class="bar-label">@analytics.MoodDistribution.PositivePercentage.ToString("F1")%</span>
+                        </div>
+                        <span class="bar-title">Positive<br/>(@analytics.MoodDistribution.PositiveCount)</span>
+                    </div>
+                    <div class="chart-bar neutral">
+                        <div class="bar-fill" style="height: @analytics.MoodDistribution.NeutralPercentage%">
+                            <span class="bar-label">@analytics.MoodDistribution.NeutralPercentage.ToString("F1")%</span>
+                        </div>
+                        <span class="bar-title">Neutral<br/>(@analytics.MoodDistribution.NeutralCount)</span>
+                    </div>
+                    <div class="chart-bar negative">
+                        <div class="bar-fill" style="height: @analytics.MoodDistribution.NegativePercentage%">
+                            <span class="bar-label">@analytics.MoodDistribution.NegativePercentage.ToString("F1")%</span>
+                        </div>
+                        <span class="bar-title">Negative<br/>(@analytics.MoodDistribution.NegativeCount)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Most Frequent Moods -->
+        <div class="analytics-card mood-frequency-card">
+            <h3>Most Frequent Moods</h3>
+            @if (analytics.MostFrequentMood.HasValue)
+            {
+                <div class="featured-mood">
+                    <span class="mood-emoji-large">@Mood.GetMoodEmoji(analytics.MostFrequentMood.Value)</span>
+                    <h4>@analytics.MostFrequentMood.Value</h4>
+                    <p>Your most common mood</p>
+                </div>
+            }
+            <div class="mood-list">
+                @foreach (var mood in analytics.MoodFrequencies.Take(5))
+                {
+                    <div class="mood-frequency-item">
+                        <span class="mood-emoji">@Mood.GetMoodEmoji(mood.Mood)</span>
+                        <span class="mood-name">@mood.Mood</span>
+                        <div class="frequency-bar">
+                            <div class="frequency-fill" style="width: @mood.Percentage%"></div>
+                        </div>
+                        <span class="mood-count">@mood.Count</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Word Count Trends -->
+        <div class="analytics-card wordcount-card">
+            <h3>Word Count Trends</h3>
+            <div class="wordcount-summary">
+                <div class="summary-item">
+                    <span class="summary-label">Average Words</span>
+                    <span class="summary-value">@analytics.AverageWordCount.ToString("F0")</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Total Entries</span>
+                    <span class="summary-value">@analytics.TotalEntries</span>
+                </div>
+            </div>
+            @if (analytics.WordCountTrends.Any())
+            {
+                <div class="wordcount-chart">
+                    @{
+                        var maxWordCount = analytics.WordCountTrends.Max(w => w.WordCount);
+                    }
+                    @foreach (var trend in analytics.WordCountTrends.TakeLast(10))
+                    {
+                        <div class="wordcount-bar-item">
+                            <div class="wordcount-bar" 
+                                 style="height: @((double)trend.WordCount / maxWordCount * 100)%"
+                                 title="@trend.WordCount words on @trend.Date.ToString("MMM dd")">
+                            </div>
+                            <span class="wordcount-date">@trend.Date.ToString("MM/dd")</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Tag Breakdown -->
+        <div class="analytics-card tags-card">
+            <h3>Most Used Tags</h3>
+            @if (analytics.TagFrequencies.Any())
+            {
+                <div class="tag-frequency-list">
+                    @foreach (var tag in analytics.TagFrequencies.Take(10))
+                    {
+                        <div class="tag-frequency-item">
+                            <span class="tag-name">@tag.TagName</span>
+                            <div class="tag-frequency-bar">
+                                <div class="tag-frequency-fill" style="width: @tag.Percentage%"></div>
+                            </div>
+                            <span class="tag-count">@tag.Count</span>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="no-data">No tags used yet</p>
+            }
+        </div>
+
+        <!-- Entry Timeline -->
+        <div class="analytics-card timeline-summary-card">
+            <h3>Entry Timeline</h3>
+            @if (analytics.FirstEntryDate.HasValue && analytics.LastEntryDate.HasValue)
+            {
+                <div class="timeline-summary">
+                    <div class="timeline-item">
+                        <span class="timeline-label">First Entry</span>
+                        <span class="timeline-value">@analytics.FirstEntryDate.Value.ToString("MMM dd, yyyy")</span>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="timeline-label">Latest Entry</span>
+                        <span class="timeline-value">@analytics.LastEntryDate.Value.ToString("MMM dd, yyyy")</span>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="timeline-label">Days Journaling</span>
+                        <span class="timeline-value">@((analytics.LastEntryDate.Value - analytics.FirstEntryDate.Value).Days)</span>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="no-data">Start journaling to see your timeline</p>
+            }
+        </div>
+    </div>
+
+    <div class="export-section">
+        <button type="button" class="btn btn-primary" @onclick="ExportAnalytics">
+            Export Analytics Report
+        </button>
+    </div>
+</div>
+
+@code {
+    private AnalyticsData analytics = new();
+    private DateTime? filterStartDate;
+    private DateTime? filterEndDate;
+
+    protected override void OnInitialized()
+    {
+        // Check if user is authenticated
+        if (!AppState.IsUserLoggedIn)
+        {
+            NavigationManager.NavigateTo("/login");
+            return;
+        }
+        
+        LoadAnalytics();
+    }
+    
+    private async Task LoadAnalytics()
+    {
+        // Load actual analytics data from database
+        var entries = JournalService.GetEntriesByDateRange(
+            filterStartDate ?? DateTime.Today.AddDays(-365), 
+            filterEndDate ?? DateTime.Today
+        );
+        
+        // Calculate streaks
+        var streaks = JournalService.GetStreaks();
+        
+        // Calculate mood statistics
+        var moodStats = JournalService.GetMoodStatistics();
+        
+        // Get entry statistics
+        var entryStats = JournalService.GetEntryStatistics();
+        
+        // Calculate mood distribution
+        var totalEntries = entries.Count;
+        var positiveCount = entries.Count(e => Mood.GetMoodCategory(e.PrimaryMood) == MoodCategory.Positive);
+        var neutralCount = entries.Count(e => Mood.GetMoodCategory(e.PrimaryMood) == MoodCategory.Neutral);
+        var negativeCount = entries.Count(e => Mood.GetMoodCategory(e.PrimaryMood) == MoodCategory.Negative);
+        
+        // Calculate mood frequencies
+        var moodFrequencies = moodStats
+            .OrderByDescending(kvp => kvp.Value)
+            .Select(kvp => new MoodFrequency
+            {
+                Mood = kvp.Key,
+                Count = kvp.Value,
+                Percentage = totalEntries > 0 ? Math.Round((double)kvp.Value / totalEntries * 100, 1) : 0
+            })
+            .ToList();
+        
+        // Calculate tag frequencies
+        var allTags = entries.SelectMany(e => e.Tags).ToList();
+        var tagFrequencies = allTags
+            .GroupBy(t => t.Name)
+            .Select(g => new TagFrequency
+            {
+                TagName = g.Key,
+                Count = g.Count(),
+                Percentage = allTags.Count > 0 ? Math.Round((double)g.Count() / allTags.Count * 100, 1) : 0
+            })
+            .OrderByDescending(tf => tf.Count)
+            .ToList();
+        
+        // Calculate word count trends (last 10 entries)
+        var wordCountTrends = entries
+            .OrderByDescending(e => e.Date)
+            .Take(10)
+            .Select(e => new WordCountTrend
+            {
+                Date = e.Date,
+                WordCount = e.WordCount
+            })
+            .ToList();
+        
+        // Set analytics data
+        analytics = new AnalyticsData
+        {
+            Streak = new StreakInfo
+            {
+                CurrentStreak = streaks.CurrentStreak,
+                LongestStreak = streaks.LongestStreak,
+                MissedDays = new List<DateTime>(), // Could calculate this separately if needed
+                LastEntryDate = entries.Any() ? entries.Max(e => e.Date) : (DateTime?)null
+            },
+            MoodDistribution = new MoodDistribution
+            {
+                PositiveCount = positiveCount,
+                NeutralCount = neutralCount,
+                NegativeCount = negativeCount,
+                TotalEntries = totalEntries
+            },
+            MoodFrequencies = moodFrequencies,
+            MostFrequentMood = moodStats.Any() ? moodStats.OrderByDescending(kvp => kvp.Value).First().Key : (MoodType?)null,
+            TagFrequencies = tagFrequencies,
+            AverageWordCount = entryStats.AverageWordCount,
+            WordCountTrends = wordCountTrends,
+            TotalEntries = entryStats.TotalEntries,
+            FirstEntryDate = entries.Any() ? entries.Min(e => e.Date) : (DateTime?)null,
+            LastEntryDate = entries.Any() ? entries.Max(e => e.Date) : (DateTime?)null
+        };
+    }
+
+    private void ClearDateFilter()
+    {
+        filterStartDate = null;
+        filterEndDate = null;
+        _ = LoadAnalytics();
+    }
+
+    private void ExportAnalytics()
+    {
+        // TODO: Implement PDF export functionality
+        Console.WriteLine("Exporting analytics report...");
+        // In the future, this could trigger a download or navigate to a report page
+    }
+}

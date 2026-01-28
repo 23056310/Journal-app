@@ -1,0 +1,68 @@
+﻿@using journal_app.Services
+@implements IDisposable
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="nav flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                Home
+            </NavLink>
+        </div>
+        @if (AppState.IsUserLoggedIn)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="dashboard">
+                    Dashboard
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="entry">
+                    New Entry
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="calendar">
+                    Calendar
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="timeline">
+                    Timeline
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="search">
+                    Search
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="analytics">
+                    Analytics
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="settings">
+                    Settings
+                </NavLink>
+            </div>
+        }
+        else
+        {
+            <!-- Login and Register forms are embedded in the homepage -->
+        }
+    </nav>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        AppState.OnUserStateChanged += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        AppState.OnUserStateChanged -= StateHasChanged;
+    }
+}
